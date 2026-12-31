@@ -1,0 +1,21 @@
+node_modules/
+dist/
+dist-ssr/
+build/
+review/
+.capture/**/*.png
+.capture/**/frames*/
+.capture/out*/
+refs/
+**/refs/
+*.log
+.DS_Store
+.env
+.env.*
+*.local
+
+# internal working files
+brand/
+queue/
+.prompts/
+.capture/
