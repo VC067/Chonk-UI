@@ -1,293 +1,173 @@
-import { ArrowUpRight, Github } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, Copy, Github } from "lucide-react";
 import { brand } from "./brand";
 import { MascotSlot } from "./landing/MascotSlot";
 import { WeatherStage } from "./landing/WeatherStage";
 import { HoldStage } from "./landing/HoldStage";
-import { HowToUse } from "./landing/HowToUse";
+import { CLONE_COMMAND, copyText } from "./landing/HowToUse";
 
-const DAY_SPECTRUM: readonly string[] = [
-  "#0B1124",
-  "#9C70A4",
-  "#F28F89",
-  "#2595E7",
-  "#94A9BE",
-  "#63B3C4",
-  "#FF8B4D",
-  "#E96149",
-  "#0B1124",
-];
-
-const META_CHIPS: readonly string[] = [
-  "MIT License",
-  "React 19",
-  "TypeScript",
-  "Tailwind CSS V4",
-];
-
-function SpectrumDivider(): React.JSX.Element {
+function XIcon(): React.JSX.Element {
   return (
-    <div aria-hidden="true" className="mx-auto flex max-w-6xl gap-1.5 px-4 sm:px-6">
-      {DAY_SPECTRUM.map((color, index) => (
-        <span
-          key={index}
-          className="h-2.5 flex-1 rounded-full"
-          style={{ backgroundColor: color, opacity: 0.9 }}
-        />
-      ))}
-    </div>
-  );
-}
-
-function PixelSquares({ className = "" }: { className?: string }): React.JSX.Element {
-  return (
-    <span aria-hidden="true" className={`inline-flex items-end gap-1 ${className}`}>
-      <span className="block h-2 w-2 rounded-[3px] bg-[#E96149]" />
-      <span className="block h-3 w-3 rounded-[3px] bg-[#FF8B4D]" />
-      <span className="block h-2 w-2 rounded-[3px] bg-[#F28F89]" />
-      <span className="block h-1.5 w-1.5 rounded-full bg-[#9C70A4]" />
-    </span>
+    <svg
+      viewBox="0 0 24 24"
+      width="14"
+      height="14"
+      fill="currentColor"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
   );
 }
 
 export default function App(): React.JSX.Element {
-  return (
-    <div id="top" className="relative min-h-screen overflow-x-clip bg-[#FFFBF3] font-sans text-[#2A1B24] antialiased">
-      <div
-        aria-hidden="true"
-        className="bg-pixel-grid pointer-events-none absolute inset-x-0 top-0 h-[760px]"
-        style={{
-          maskImage: "linear-gradient(to bottom, black 0%, transparent 92%)",
-          WebkitMaskImage: "linear-gradient(to bottom, black 0%, transparent 92%)",
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-32 -top-32 h-[480px] w-[480px] rounded-full opacity-50 blur-3xl"
-        style={{ background: "radial-gradient(circle at center, #FFC291 0%, #F28F89 42%, rgba(255,251,243,0) 72%)" }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-40 top-[420px] h-[420px] w-[420px] rounded-full opacity-30 blur-3xl"
-        style={{ background: "radial-gradient(circle at center, #9C70A4 0%, rgba(255,251,243,0) 68%)" }}
-      />
+  const [cloneCopied, setCloneCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  async function handleCopyClone() {
+    const ok = await copyText(CLONE_COMMAND, "repo");
+    if (!ok) return;
+    setCloneCopied(true);
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setCloneCopied(false), 1800);
+  }
+
+  return (
+    <div id="top" className="flex min-h-dvh flex-col bg-[#FFFCF7] font-sans text-[#2A1B24] antialiased">
       <a
         href="#main"
-        className="sr-only z-[60] rounded-full bg-[#2A1B24] px-4 py-2 text-sm font-medium text-[#FFFBF3] focus:not-sr-only focus:absolute focus:left-4 focus:top-4"
+        className="sr-only z-50 rounded-full bg-[#2A1B24] px-4 py-2 text-sm font-medium text-[#FFFCF7] focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-[#2A1B24]/10 bg-[#FFFBF3]/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <a
-            href="#top"
-            aria-label={`${brand.name} home`}
-            className="flex shrink-0 items-center gap-2.5 rounded-full transition hover:opacity-85"
-          >
-            <MascotSlot className="h-9 w-9 shrink-0" />
-            <span className="font-display text-[22px] font-semibold leading-none tracking-tight">
-              {brand.wordmark} <span className="text-[#C94F38]">{brand.wordmarkSuffix}</span>
-            </span>
-          </a>
+      <header className="mx-auto flex h-[68px] w-full max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
+        <a
+          href="#top"
+          aria-label={`${brand.name} home`}
+          className="inline-flex shrink-0 items-center gap-2 rounded-full transition hover:opacity-80"
+        >
+          <MascotSlot className="h-8 w-8 shrink-0" />
+          <span className="font-display text-[21px] font-semibold leading-none tracking-tight text-[#2A1B24]">
+            {brand.wordmark} <span className="text-[#C94F38]">{brand.wordmarkSuffix}</span>
+          </span>
+        </a>
 
-          <nav aria-label="Primary" className="flex items-center gap-1.5 sm:gap-2">
-            <a
-              href={brand.repoUrl}
-              data-track="outbound_click"
-              data-track-target="github"
-              data-track-location="nav"
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`${brand.name} on GitHub. Opens in a new tab.`}
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-[#2A1B24] transition hover:bg-[#2A1B24]/[0.06]"
-            >
-              <Github size={16} aria-hidden="true" />
-              <span className="hidden sm:inline">GitHub</span>
-              <ArrowUpRight size={12} aria-hidden="true" className="opacity-60" />
-            </a>
-            <a
-              href={brand.xUrl}
-              data-track="outbound_click"
-              data-track-target="x"
-              data-track-location="nav"
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`${brand.author} on X. Opens in a new tab.`}
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-[#2A1B24] transition hover:bg-[#2A1B24]/[0.06]"
-            >
-              <span
-                aria-hidden="true"
-                className="flex h-5 w-5 items-center justify-center rounded-[6px] bg-[#2A1B24] font-pixel text-[10px] leading-none text-[#FFFBF3]"
-              >
-                X
-              </span>
-              <span className="hidden md:inline">{brand.xHandle}</span>
-              <ArrowUpRight size={12} aria-hidden="true" className="opacity-60" />
-            </a>
-          </nav>
-        </div>
+        <nav aria-label="Primary" className="flex items-center gap-2">
+          <a
+            href={brand.repoUrl}
+            data-track="outbound_click"
+            data-track-target="github"
+            data-track-location="nav"
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`${brand.name} on GitHub. Opens in a new tab.`}
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#F3F0EC] px-3 text-[13.5px] font-medium text-[#2A1B24] transition hover:bg-[#EAE5DF] active:scale-95 sm:px-4"
+          >
+            <Github size={16} aria-hidden="true" />
+            <span className="hidden sm:inline">GitHub</span>
+          </a>
+          <a
+            href={brand.xUrl}
+            data-track="outbound_click"
+            data-track-target="x"
+            data-track-location="nav"
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`${brand.author} on X. Opens in a new tab.`}
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#F3F0EC] px-3 text-[13.5px] font-medium text-[#2A1B24] transition hover:bg-[#EAE5DF] active:scale-95 sm:px-4"
+          >
+            <XIcon />
+            <span className="hidden sm:inline">{brand.xHandle}</span>
+          </a>
+        </nav>
       </header>
 
-      <main id="main" tabIndex={-1} className="relative">
-        <section aria-labelledby="hero-title" className="relative">
-          <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pb-4 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:pb-8 lg:pt-20">
-            <div className="min-w-0">
-              <p
-                className="landing-enter flex flex-wrap items-center gap-3 font-pixel text-[11px] uppercase tracking-[0.22em] text-[#8A3B4D]"
-                style={{ "--landing-delay": "0ms" } as React.CSSProperties}
-              >
-                <PixelSquares />
-                Open source React components
-              </p>
+      <main id="main" tabIndex={-1} className="w-full flex-1 outline-none">
+        <section
+          aria-labelledby="hero-title"
+          className="landing-enter mx-auto max-w-2xl px-4 pb-5 pt-3 text-center sm:pb-6 sm:pt-6"
+        >
+          <h1
+            id="hero-title"
+            className="text-balance font-display text-[clamp(1.85rem,4vw,2.75rem)] font-semibold leading-[1.08] tracking-tight text-[#2A1B24]"
+          >
+            {brand.tagline}
+          </h1>
+          <p className="mx-auto mt-2.5 max-w-lg text-balance text-[15px] leading-relaxed text-[#6A5761] sm:text-[15.5px]">
+            Two live pieces. Try them out, then copy the files.
+          </p>
 
-              <h1
-                id="hero-title"
-                className="landing-enter mt-6 font-display text-[clamp(4.1rem,12vw,7rem)] font-semibold leading-[0.95] tracking-tight text-[#2A1B24]"
-                style={{ "--landing-delay": "80ms" } as React.CSSProperties}
-              >
-                {brand.wordmark}{" "}
-                <span className="text-[#E96149]">{brand.wordmarkSuffix}</span>
-                <span aria-hidden="true" className="ml-3 inline-block h-[0.16em] w-[0.16em] rounded-full bg-[#FF8B4D]" />
-              </h1>
-
-              <p
-                className="landing-enter mt-7 max-w-xl font-display text-[clamp(1.45rem,2.6vw,2rem)] font-medium leading-snug text-[#2A1B24]"
-                style={{ "--landing-delay": "160ms" } as React.CSSProperties}
-              >
-                {brand.tagline}
-              </p>
-
-              <p
-                className="landing-enter mt-5 max-w-xl text-base leading-7 text-[#5B3A4A] sm:text-[17px] sm:leading-8"
-                style={{ "--landing-delay": "230ms" } as React.CSSProperties}
-              >
-                Extremely polished little pieces you copy straight into your app. Built to be poked, dragged and shown to everyone you know.
-              </p>
-
-              <ul
-                aria-label="Project details"
-                className="landing-enter mt-8 flex flex-wrap gap-2"
-                style={{ "--landing-delay": "300ms" } as React.CSSProperties}
-              >
-                {META_CHIPS.map((chip) => (
-                  <li
-                    key={chip}
-                    className="rounded-full border border-[#2A1B24]/12 bg-white/60 px-3 py-2 font-pixel text-[10px] uppercase tracking-[0.14em] text-[#5B3A4A] shadow-[0_3px_0_rgba(42,27,36,0.10)]"
-                  >
-                    {chip}
-                  </li>
-                ))}
-              </ul>
-
-              <p
-                className="landing-enter mt-8 flex items-center gap-2.5 text-sm font-medium text-[#8A3B4D]"
-                style={{ "--landing-delay": "360ms" } as React.CSSProperties}
-              >
-                <span aria-hidden="true" className="block h-2.5 w-2.5 animate-pulse rounded-full bg-[#E96149]" />
-                The widget on this page is fully alive. Give it a drag.
-              </p>
-            </div>
-
-            <div
-              id="demo"
-              className="landing-enter min-w-0 scroll-mt-24"
-              style={{ "--landing-delay": "180ms" } as React.CSSProperties}
-            >
-              <WeatherStage />
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={handleCopyClone}
+            aria-label="Copy git clone command"
+            aria-live="polite"
+            className="mt-4 inline-flex max-w-full cursor-pointer items-center gap-2.5 rounded-full bg-[#F3F0EC] py-1.5 pl-4 pr-2 text-left text-[12px] text-[#2A1B24] transition hover:bg-[#EAE5DF] active:scale-[0.98] sm:text-[12.5px]"
+          >
+            <code className="truncate font-mono">{CLONE_COMMAND}</code>
+            <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-[#FFFCF7] px-2.5 font-sans text-[11.5px] font-medium text-[#2A1B24] shadow-[0_1px_2px_rgba(42,27,36,0.08)]">
+              {cloneCopied ? (
+                <>
+                  <Check size={12} aria-hidden="true" />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <Copy size={12} aria-hidden="true" />
+                  Copy
+                </>
+              )}
+            </span>
+          </button>
         </section>
 
-        <div className="py-10 sm:py-14">
-          <SpectrumDivider />
-        </div>
-
-        <div id="how-to-use" className="mx-auto w-full max-w-6xl scroll-mt-24 px-4 sm:px-6">
-          <HowToUse />
-        </div>
-
-        <HoldStage />
-
-        <section aria-label="Coming soon" className="mx-auto flex max-w-xs justify-center gap-4 px-4 pb-20">
-          {["bg-[#FBD9DC]/70", "bg-[#E6DCF3]/70"].map((color) => (
-            <div key={color} className={`flex aspect-square flex-1 flex-col items-center justify-center gap-2.5 rounded-[32px] border-2 border-dashed border-[#2A1B24]/30 shadow-[0_6px_0_rgba(42,27,36,0.10)] ${color}`}>
-              <span aria-hidden="true" className="font-display text-4xl font-semibold text-[#2A1B24]/45">?</span>
-              <span className="font-pixel text-[10px] uppercase tracking-[0.14em] text-[#5B3A4A]/80">Coming soon</span>
-            </div>
-          ))}
+        <section
+          aria-label="Components"
+          className="landing-enter mx-auto grid w-full max-w-[1200px] grid-cols-1 gap-6 px-3 sm:px-6 lg:grid-cols-2 lg:gap-5"
+          style={{ "--landing-delay": "80ms" } as React.CSSProperties}
+        >
+          <WeatherStage />
+          <HoldStage />
         </section>
       </main>
 
-      <footer className="relative overflow-hidden bg-[#140A14] text-[#FFFBF3]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full opacity-25 blur-3xl"
-          style={{ background: "radial-gradient(circle at center, #FF8B4D 0%, rgba(20,10,20,0) 70%)" }}
-        />
-        <span aria-hidden="true" className="absolute right-[18%] top-8 block h-1.5 w-1.5 rounded-full bg-white/50 shadow-[16px_10px_0_rgba(255,255,255,0.35),-12px_18px_0_rgba(255,194,145,0.4)]" />
-
-        <div className="relative mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-14">
-          <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <p className="flex items-center gap-3">
-                <MascotSlot className="h-10 w-10" />
-                <span className="font-display text-[26px] font-semibold leading-none tracking-tight">
-                  {brand.wordmark} <span className="text-[#FFC291]">{brand.wordmarkSuffix}</span>
-                </span>
-              </p>
-              <p className="mt-3 max-w-xs text-sm leading-6 text-white/60">
-                {brand.tagline}
-              </p>
-            </div>
-
-            <nav aria-label="Footer" className="flex flex-wrap items-center gap-2">
-              <a
-                href={brand.repoUrl}
-              data-track="outbound_click"
-              data-track-target="github"
-              data-track-location="footer"
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`${brand.name} on GitHub. Opens in a new tab.`}
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm font-medium text-white shadow-[0_3px_0_rgba(0,0,0,0.35)] transition hover:border-white/45 hover:bg-white/10"
-              >
-                <Github size={15} aria-hidden="true" />
-                GitHub
-                <ArrowUpRight size={12} aria-hidden="true" className="opacity-60" />
-              </a>
-              <a
-                href={brand.xUrl}
-              data-track="outbound_click"
-              data-track-target="x"
-              data-track-location="footer"
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`${brand.author} on X. Opens in a new tab.`}
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm font-medium text-white shadow-[0_3px_0_rgba(0,0,0,0.35)] transition hover:border-white/45 hover:bg-white/10"
-              >
-                <span
-                  aria-hidden="true"
-                  className="flex h-5 w-5 items-center justify-center rounded-[6px] bg-[#FFFBF3] font-pixel text-[10px] leading-none text-[#140A14]"
-                >
-                  X
-                </span>
-                {brand.xHandle}
-                <ArrowUpRight size={12} aria-hidden="true" className="opacity-60" />
-              </a>
-              <span className="inline-flex items-center rounded-full bg-white/[0.07] px-4 py-2 font-pixel text-[11px] uppercase tracking-[0.14em] text-white/75 shadow-[0_3px_0_rgba(0,0,0,0.35)]">
-                MIT License
-              </span>
-            </nav>
-          </div>
-
-          <div className="mt-10 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs leading-5 text-white/55 sm:flex-row sm:items-center sm:justify-between">
-            <p>
-              Made by {brand.author} <span aria-hidden="true" className="mx-1 inline-block h-1.5 w-1.5 rounded-full bg-[#FF8B4D]" /> MIT License
-            </p>
-            <p>© 2026 {brand.author}</p>
-          </div>
-        </div>
+      <footer className="mx-auto mt-12 flex w-full max-w-[1200px] flex-col gap-3 px-4 pb-8 pt-4 text-[13.5px] text-[#6A5761] sm:mt-16 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pb-10">
+        <p>Made by {brand.author}</p>
+        <nav aria-label="Footer" className="flex flex-wrap items-center gap-5">
+          <span>MIT License</span>
+          <a
+            href={brand.repoUrl}
+            data-track="outbound_click"
+            data-track-target="github"
+            data-track-location="footer"
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`${brand.name} on GitHub. Opens in a new tab.`}
+            className="font-medium text-[#2A1B24] transition hover:opacity-65"
+          >
+            GitHub
+          </a>
+          <a
+            href={brand.xUrl}
+            data-track="outbound_click"
+            data-track-target="x"
+            data-track-location="footer"
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`${brand.author} on X. Opens in a new tab.`}
+            className="font-medium text-[#2A1B24] transition hover:opacity-65"
+          >
+            {brand.xHandle}
+          </a>
+        </nav>
       </footer>
     </div>
   );

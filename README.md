@@ -6,7 +6,7 @@ Chonk UI is a small open source collection of extremely polished React pieces, m
 
 To rename the library, edit `src/brand.ts`. It is the single source of truth for the name, wordmark, package name, repo URL, social links, tagline and mascot slot used across the landing page. Also update `package.json`, `package-lock.json` and `index.html` to match.
 
-Start with the landing page, play with the pixel weather widget for a minute, then copy the files you like into your own project and shape them until they feel like yours.
+Try the weather widget or hold button on the landing page. Open Usage to see which files to grab, or hit Copy for the example.
 
 `MIT` · React 19 · TypeScript · Tailwind CSS v4 · Vite
 
@@ -163,7 +163,8 @@ src/
     MascotSlot.tsx            # mascot slot, placeholder until the final mascot lands
     HoldStage.tsx             # hold button demo and usage
     WeatherStage.tsx          # live weather widget stage
-    HowToUse.tsx              # usage tabs with copy button
+    HowToUse.tsx              # clone command and clipboard helper
+    UsageDialog.tsx           # usage examples and file instructions
   brand.ts                    # single source of truth for the library name and links
   App.tsx                     # landing page
   main.tsx

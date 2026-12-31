@@ -6,26 +6,28 @@
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-display: "Fredoka", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-pixel: "Silkscreen", "JetBrains Mono", monospace;
 
-  --color-paper: #FFFBF3;
-  --color-creme: #FFF3DF;
-  --color-plum: #2A1B24;
-  --color-plumsoft: #5B3A4A;
-  --color-coral: #E96149;
+  --color-paper: #FFFCF7;
+  --color-surface: #F3F0EC;
+  --color-surface-hover: #EAE5DF;
+  --color-ink: #2A1B24;
+  --color-muted: #6A5761;
+  --color-coral: #C94F38;
   --color-peach: #FFC291;
-  --color-ember: #FF8B4D;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
+    background-color: #FFFCF7;
+    color: #2A1B24;
   }
 
   body {
-    background-color: #FFFBF3;
+    background-color: #FFFCF7;
     color: #2A1B24;
+    margin: 0;
   }
 
   ::selection {
@@ -34,16 +36,15 @@
   }
 
   :focus-visible {
-    outline: 2px solid #B44A2F;
+    outline: 2px solid #C94F38;
     outline-offset: 3px;
-    border-radius: 999px;
   }
 }
 
 @keyframes landing-rise {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -51,16 +52,29 @@
   }
 }
 
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .landing-enter {
-  animation: landing-rise 0.75s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation: landing-rise 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
   animation-delay: var(--landing-delay, 0ms);
 }
 
-.bg-pixel-grid {
-  background-image:
-    linear-gradient(to right, rgba(42, 27, 36, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(42, 27, 36, 0.05) 1px, transparent 1px);
-  background-size: 26px 26px;
+.usage-dialog[open] {
+  animation: dialog-in 0.2s cubic-bezier(0.2, 1.2, 0.3, 1);
+}
+
+.usage-dialog::backdrop {
+  background-color: rgba(42, 27, 36, 0.24);
+  backdrop-filter: blur(4px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -68,7 +82,8 @@
     scroll-behavior: auto;
   }
 
-  .landing-enter {
+  .landing-enter,
+  .usage-dialog[open] {
     animation: none;
   }
 
