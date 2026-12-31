@@ -9,3 +9,6 @@ export type { PixelWeatherWidgetProps } from "./PixelWeatherWidget";
 
 export { CyberpunkHologram } from "./CyberpunkHologram";
 export type { CyberpunkHologramProps } from "./CyberpunkHologram";
+
+export { HoldButton } from "./HoldButton";
+export type { HoldButtonProps, HoldButtonHandle } from "./HoldButton";

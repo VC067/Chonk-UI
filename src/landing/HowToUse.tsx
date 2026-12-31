@@ -25,7 +25,7 @@ const STEPS: readonly { number: string; text: string }[] = [
   { number: "03", text: "Wire up the hour and make it yours" },
 ];
 
-async function copyText(text: string): Promise<boolean> {
+export async function copyText(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
     return true;

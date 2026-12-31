@@ -2,6 +2,7 @@ import { ArrowUpRight, Github } from "lucide-react";
 import { brand } from "./brand";
 import { MascotSlot } from "./landing/MascotSlot";
 import { WeatherStage } from "./landing/WeatherStage";
+import { HoldStage } from "./landing/HoldStage";
 import { HowToUse } from "./landing/HowToUse";
 
 const DAY_SPECTRUM: readonly string[] = [
@@ -22,8 +23,6 @@ const META_CHIPS: readonly string[] = [
   "TypeScript",
   "Tailwind CSS V4",
 ];
-
-const COMING_SOON_SLOTS: readonly string[] = ["Coming soon", "Coming soon", "Coming soon"];
 
 function SpectrumDivider(): React.JSX.Element {
   return (
@@ -202,36 +201,15 @@ export default function App(): React.JSX.Element {
           <HowToUse />
         </div>
 
-        <section aria-labelledby="coming-soon-title" className="mx-auto w-full max-w-6xl px-4 pb-20 pt-16 sm:px-6 sm:pt-20">
-          <div className="mx-auto max-w-xl text-center">
-            <p className="flex items-center justify-center gap-2 font-pixel text-[11px] uppercase tracking-[0.22em] text-[#8A3B4D]">
-              <span aria-hidden="true" className="block h-2.5 w-2.5 rounded-full bg-[#FF8B4D]" />
-              More on the way
-              <span aria-hidden="true" className="block h-2.5 w-2.5 rounded-full bg-[#F28F89]" />
-            </p>
-            <h2 id="coming-soon-title" className="mt-4 font-display text-3xl font-semibold leading-tight tracking-tight text-[#2A1B24] sm:text-4xl">
-              One widget today. <span className="text-[#C94F38]">More gloriously extra pieces soon.</span>
-            </h2>
-            <p className="mt-4 text-[15px] leading-7 text-[#5B3A4A]">
-              The shelf is mostly empty on purpose. New components will land here as they earn their pixels.
-            </p>
-          </div>
+        <HoldStage />
 
-          <div aria-hidden="true" className="mx-auto mt-10 grid max-w-md grid-cols-3 gap-3 sm:max-w-lg sm:gap-4">
-            {COMING_SOON_SLOTS.map((label, index) => (
-              <div
-                key={index}
-                className={`relative flex aspect-square flex-col items-center justify-center gap-2.5 rounded-[32px] border-2 border-dashed border-[#2A1B24]/30 shadow-[0_6px_0_rgba(42,27,36,0.10)] ${
-                  ["bg-[#FFE3C7]/70", "bg-[#FBD9DC]/70", "bg-[#E6DCF3]/70"][index % 3]
-                }`}
-              >
-                <span className="font-display text-4xl font-semibold leading-none text-[#2A1B24]/45 sm:text-5xl">?</span>
-                <span className="px-2 text-center font-pixel text-[9px] uppercase tracking-[0.14em] text-[#5B3A4A]/80 sm:text-[10px]">
-                  {label}
-                </span>
-              </div>
-            ))}
-          </div>
+        <section aria-label="Coming soon" className="mx-auto flex max-w-xs justify-center gap-4 px-4 pb-20">
+          {["bg-[#FBD9DC]/70", "bg-[#E6DCF3]/70"].map((color) => (
+            <div key={color} className={`flex aspect-square flex-1 flex-col items-center justify-center gap-2.5 rounded-[32px] border-2 border-dashed border-[#2A1B24]/30 shadow-[0_6px_0_rgba(42,27,36,0.10)] ${color}`}>
+              <span aria-hidden="true" className="font-display text-4xl font-semibold text-[#2A1B24]/45">?</span>
+              <span className="font-pixel text-[10px] uppercase tracking-[0.14em] text-[#5B3A4A]/80">Coming soon</span>
+            </div>
+          ))}
         </section>
       </main>
 

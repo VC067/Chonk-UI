@@ -17,6 +17,7 @@ Start with the landing page, play with the pixel weather widget for a minute, th
 | `InkSplatterToggle` | Theme toggle with a full viewport ink burst transition (Canvas 2D fallback). | `theme`, `onToggle`, `size`, `className`, `ariaLabel` |
 | `CatZoomToggle` | Theme toggle where a procedurally drawn cat zooms into the lens and swaps the theme at full fur. | `theme`, `onToggle`, `size`, `className`, `ariaLabel` |
 | `PixelWeatherWidget` | Pixel art day cycle covering mist, sun, cloud, rain, sunset and night, with a scrubbable 24 hour slider and an animated pixel temperature. | `location`, `initialHour`, controlled `hour` / `onHourChange`, `unit`, `className` |
+| `HoldButton` | Hold to inflate Chonk. Let go early to send it spinning. | `label`, `doneLabel`, `durationMs`, `onConfirm`, `resetAfterMs`, `sound` |
 | `CyberpunkHologram` | Pointer reactive holographic projection with parallax layers, RGB chromatic aberration, glitch bursts and scanlines. Ships with a built in portrait or projects any image via `imageSrc`. | `imageSrc`, `imageAlt`, `title`, `subtitle`, `badge`, `accentPrimary`, `accentSecondary`, `className` |
 
 Toggle props: `size` is `"sm" | "md" | "lg"` (default `"md"`); `theme` is `"light" | "dark"` and `onToggle` receives the next theme.
@@ -51,6 +52,7 @@ import {
   InkSplatterToggle,
   CatZoomToggle,
   PixelWeatherWidget,
+  HoldButton,
   CyberpunkHologram,
 } from "./components";
 import type { InkSplatterToggleProps } from "./components";
@@ -97,6 +99,30 @@ const [unit, setUnit] = useState<"C" | "F">("C");
 />
 ```
 
+### Hold to confirm
+
+Copy `HoldButton.tsx` and the `chonk/` folder together. Hold with a pointer, Space or Enter. Move outside the circle to cancel.
+
+```tsx
+import { useRef } from "react";
+import { HoldButton, type HoldButtonHandle } from "./components/HoldButton";
+
+export function Demo() {
+  const button = useRef<HoldButtonHandle>(null);
+  return (
+    <>
+      <HoldButton ref={button} label="Hold to pay" doneLabel="Paid"
+        onConfirm={() => console.log("Confirmed")} resetAfterMs={null} />
+      <button onClick={() => button.current?.reset()}>Reset</button>
+    </>
+  );
+}
+```
+
+The default hold takes 1100 ms. Confirmation fires once while you are still pressing. The button resets after 1600 ms unless you pass `resetAfterMs={null}`. Use `durationMs` to change the hold time, `onStart` and `onCancel` for feedback, and `disabled` to block input. Sound is opt in with `sound={true}`. Set a width with `className` and leave room for confetti. Reduced motion keeps the timer and skips the flight, shake, squash and burst.
+
+Inspired by [nicorvn’s moody controls](https://moody-ball.pages.dev).
+
 ### Cyberpunk Hologram
 
 Renders the built in Nova 2049 portrait by default. Pass `imageSrc` to project your own image, and tune the palette with the accent props.
@@ -128,11 +154,14 @@ src/
     InkSplatterToggle.tsx
     CatZoomToggle.tsx
     PixelWeatherWidget.tsx
+    HoldButton.tsx
+    chonk/                    # mascot, springs, lettering and effects
     CyberpunkHologram.tsx
     catZoom/                  # cat sprite and fur rendering
     pixelWeather/             # palettes plus scene renderer
   landing/
     MascotSlot.tsx            # mascot slot, placeholder until the final mascot lands
+    HoldStage.tsx             # hold button demo and usage
     WeatherStage.tsx          # live weather widget stage
     HowToUse.tsx              # usage tabs with copy button
   brand.ts                    # single source of truth for the library name and links
