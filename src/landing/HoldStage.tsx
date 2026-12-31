@@ -21,7 +21,7 @@ export function HoldStage() {
   const timer = useRef<number>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   async function copy() {
-    if (!(await copyText(usage))) return;
+    if (!(await copyText(usage, "hold_button"))) return;
     setCopied(true);
     clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCopied(false), 1800);

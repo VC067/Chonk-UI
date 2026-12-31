@@ -1,3 +1,4 @@
+import { track } from "../lib/track";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MoveHorizontal } from "lucide-react";
 import { PixelWeatherWidget } from "../components";
@@ -98,10 +99,16 @@ export function WeatherStage(): React.JSX.Element {
     }
   }, []);
 
+  const draggedRef = useRef(false);
+
   const handleHourChange = useCallback(
     (nextHour: number) => {
       stopAnimation();
       setHour(nextHour);
+      if (!draggedRef.current) {
+        draggedRef.current = true;
+        track("component_interact", { component: "pixel_weather", action: "drag" });
+      }
     },
     [stopAnimation],
   );
@@ -199,7 +206,7 @@ export function WeatherStage(): React.JSX.Element {
                     type="button"
                     aria-label={preset.spoken}
                     aria-pressed={active}
-                    onClick={() => animateToHour(preset.hour)}
+                    onClick={() => { animateToHour(preset.hour); track("component_interact", { component: "pixel_weather", action: "preset", value: preset.hour }); }}
                     className={
                       active
                         ? "w-full whitespace-nowrap rounded-full bg-[#2A1B24] px-1 py-2 text-center font-pixel text-[10px] uppercase tracking-wider text-[#FFFBF3] shadow-[0_4px_0_rgba(16,6,16,0.55)] transition hover:bg-[#3A2534] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFBF3] sm:px-2 sm:text-[11px]"
@@ -226,7 +233,7 @@ export function WeatherStage(): React.JSX.Element {
                       type="button"
                       aria-label={tempUnit === "C" ? "Show temperature in Celsius" : "Show temperature in Fahrenheit"}
                       aria-pressed={active}
-                      onClick={() => setUnit(tempUnit)}
+                      onClick={() => { setUnit(tempUnit); track("component_interact", { component: "pixel_weather", action: "unit", value: tempUnit }); }}
                       className={
                         active
                           ? "flex h-full items-center rounded-full bg-[#FFFBF3] px-3.5 text-xs font-semibold text-[#2A1B24] shadow transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFFBF3]"

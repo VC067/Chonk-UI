@@ -1,3 +1,4 @@
+import { track } from "../lib/track";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { brand } from "../brand";
@@ -25,9 +26,10 @@ const STEPS: readonly { number: string; text: string }[] = [
   { number: "03", text: "Wire up the hour and make it yours" },
 ];
 
-export async function copyText(text: string): Promise<boolean> {
+export async function copyText(text: string, component = "pixel_weather"): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
+    track("copy_code", { component });
     return true;
   } catch {
     try {
@@ -39,6 +41,7 @@ export async function copyText(text: string): Promise<boolean> {
       document.body.appendChild(area);
       area.select();
       const ok = document.execCommand("copy");
+      if (ok) track("copy_code", { component });
       document.body.removeChild(area);
       return ok;
     } catch {

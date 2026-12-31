@@ -94,6 +94,9 @@ export default function App(): React.JSX.Element {
           <nav aria-label="Primary" className="flex items-center gap-1.5 sm:gap-2">
             <a
               href={brand.repoUrl}
+              data-track="outbound_click"
+              data-track-target="github"
+              data-track-location="nav"
               target="_blank"
               rel="noreferrer"
               aria-label={`${brand.name} on GitHub. Opens in a new tab.`}
@@ -105,6 +108,9 @@ export default function App(): React.JSX.Element {
             </a>
             <a
               href={brand.xUrl}
+              data-track="outbound_click"
+              data-track-target="x"
+              data-track-location="nav"
               target="_blank"
               rel="noreferrer"
               aria-label={`${brand.author} on X. Opens in a new tab.`}
@@ -238,6 +244,9 @@ export default function App(): React.JSX.Element {
             <nav aria-label="Footer" className="flex flex-wrap items-center gap-2">
               <a
                 href={brand.repoUrl}
+              data-track="outbound_click"
+              data-track-target="github"
+              data-track-location="footer"
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`${brand.name} on GitHub. Opens in a new tab.`}
@@ -249,6 +258,9 @@ export default function App(): React.JSX.Element {
               </a>
               <a
                 href={brand.xUrl}
+              data-track="outbound_click"
+              data-track-target="x"
+              data-track-location="footer"
                 target="_blank"
                 rel="noreferrer"
                 aria-label={`${brand.author} on X. Opens in a new tab.`}

@@ -3,7 +3,7 @@ export const brand = {
   wordmark: "Chonk",
   wordmarkSuffix: "UI",
   packageName: "chonk-ui",
-  repoUrl: "https://github.com/VC067/chonk-ui",
+  repoUrl: "https://github.com/VC067/Chonk-UI",
   xUrl: "https://x.com/Ved_CJ",
   xHandle: "@Ved_CJ",
   author: "Vedant",
