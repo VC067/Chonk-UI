@@ -38,12 +38,12 @@ export function Searched(props: ChonkIconProps): React.JSX.Element {
             strokeLinecap="round"
           />
         </g>
-        <g className="ci-part ci-search-spark">
-          <path
-            d="M20.5 16c.8 2.8 1.7 3.7 4.5 4.5-2.8.8-3.7 1.7-4.5 4.5-.8-2.8-1.7-3.7-4.5-4.5 2.8-.8 3.7-1.7 4.5-4.5Z"
-            fill="currentColor"
-          />
-        </g>
+      </g>
+      <g className="ci-part ci-search-spark">
+        <path
+          d="M40.8 2.8c.7 2.25 1.45 3 3.7 3.7-2.25.7-3 1.45-3.7 3.7-.7-2.25-1.45-3-3.7-3.7 2.25-.7 3-1.45 3.7-3.7Z"
+          fill="currentColor"
+        />
       </g>
     </ChonkIcon>
   );

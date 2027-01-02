@@ -30,7 +30,7 @@ export function Tagged(props: ChonkIconProps): React.JSX.Element {
       </defs>
       <g className="ci-part ci-tag-spark">
         <path
-          d="M40.2 29.2c.6 1.8 1.2 2.4 3 3-1.8.6-2.4 1.2-3 3-.6-1.8-1.2-2.4-3-3 1.8-.6 2.4-1.2 3-3Z"
+          d="M38.5 6.8c.65 2.1 1.35 2.8 3.5 3.5-2.15.7-2.85 1.4-3.5 3.5-.65-2.1-1.35-2.8-3.5-3.5 2.15-.7 2.85-1.4 3.5-3.5Z"
           fill="currentColor"
         />
       </g>

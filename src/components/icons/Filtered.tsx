@@ -19,7 +19,7 @@ export function Filtered(props: ChonkIconProps): React.JSX.Element {
         />
       </g>
       <g className="ci-part ci-fdrop ci-fdrop--2">
-        <circle cx="27.2" cy="35.6" r="3" fill="currentColor" opacity="0.78" />
+        <circle cx="28.2" cy="35.6" r="3" fill="currentColor" opacity="0.78" />
       </g>
       <g className="ci-part ci-funnel">
         <path
