@@ -118,9 +118,9 @@ const FLAME_PALETTES: Record<AsciiFlamePalette, FlamePaletteSpec> = {
       hexToRgb("#1B1318"),
     ],
     scrimRgb: hexToRgb("#FAF4EC"),
-    surfaceClass: "bg-[#FAF4EC] text-[#2A1B24] ring-1 ring-[#2A1B24]/15",
+    surfaceClass: "bg-[#FAF4EC] text-[#2A1B24] ring-1 ring-[#2A1B24]/25",
     textClass: "drop-shadow-[0_1px_6px_rgba(250,244,236,0.96)]",
-    borderGlow: "rgba(42, 27, 36, 0.16)",
+    borderGlow: "rgba(42, 27, 36, 0.22)",
     sparkColor: hexToRgb("#4A3640"),
   },
 };
@@ -439,15 +439,17 @@ export function AsciiFlameButton({
               heat = ((baseHeat + rimHeat) * (0.4 + turbulence * 0.88) * energy + pulseBoost) * bell;
               heat *= lerp(1, palette === "ink" ? 0.08 : 0.24, centerQuiet);
             } else {
-              // Strictly above the top pill edge — skip anything below padTop + 6
-              const heightAbove = (padTop + 6 - y) / localReach;
+              // Strictly above the top pill edge — keep `ink` glyphs fully intact (no guillotined halves on rim)
+              if (palette === "ink" && y + fontSize * 0.42 > padTop - 0.5) continue;
+              const heightAbove = (padTop + (palette === "ink" ? 2 : 6) - y) / localReach;
               if (heightAbove < 0 || heightAbove > 1.0) continue;
               const verticalFade = Math.pow(clamp01(1 - heightAbove), 1.78);
               const coreBoost = 0.72 + 0.44 * peakMask;
               heat = verticalFade * (0.3 + turbulence * 1.12) * coreBoost * bell * extEnergy;
-              // Crisp flickering taper at the very tips
+              // Crisp flickering taper + slight column asymmetry avoids flat `- -` apex pairs
               if (heightAbove > 0.48) {
-                heat *= smoothstep(1.0, 0.46, heightAbove) * (0.68 + nDetail * 0.56);
+                const apexBreak = 0.86 + 0.18 * Math.sin(c * 2.35 + elapsed * 2.7);
+                heat *= smoothstep(1.0, 0.46, heightAbove) * (0.68 + nDetail * 0.56) * apexBreak;
               }
             }
 
@@ -459,7 +461,9 @@ export function AsciiFlameButton({
 
             const rgb = sampleFlameColor(insidePill ? pal.stops : pal.exteriorStops, heat);
             const maxAlpha = insidePill ? (palette === "ink" ? 0.28 : 0.78) : 0.96;
-            const alpha = clamp01(smoothstep(0.1, 0.46, heat) * maxAlpha);
+            const contactFade =
+              !insidePill && palette === "ink" ? smoothstep(padTop, padTop - 9, y) : 1;
+            const alpha = clamp01(smoothstep(0.1, 0.46, heat) * maxAlpha * contactFade);
             ctx!.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha.toFixed(3)})`;
             ctx!.fillText(ch, x, y + 0.5);
           }
@@ -586,9 +590,14 @@ export function AsciiFlameButton({
         disabled={disabled}
         aria-pressed={active || undefined}
         style={{
-          boxShadow: active
-            ? `0 12px 30px ${pal.borderGlow}, inset 0 1px 0 rgba(255,248,236,0.18)`
-            : "0 10px 26px rgba(42, 27, 36, 0.22), inset 0 1px 0 rgba(255,248,236,0.12)",
+          boxShadow:
+            palette === "ink"
+              ? active
+                ? "0 8px 22px rgba(42, 27, 36, 0.14), 0 1px 2px rgba(42, 27, 36, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.78)"
+                : "0 6px 18px rgba(42, 27, 36, 0.10), 0 1px 2px rgba(42, 27, 36, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72)"
+              : active
+                ? `0 12px 30px ${pal.borderGlow}, inset 0 1px 0 rgba(255,248,236,0.18)`
+                : "0 10px 26px rgba(42, 27, 36, 0.22), inset 0 1px 0 rgba(255,248,236,0.12)",
         }}
         onPointerEnter={(event) => {
           stateRef.current.hovered = true;
