@@ -151,7 +151,7 @@ export function IconsStage(): React.JSX.Element {
             Chonk Icons
           </h2>
           <p className="mt-1 text-[14px] text-[#6A5761]">
-            Twelve chunky icons. Click or press Enter to play each story.
+            Thirty-two chunky icons. Click or press Enter to play each story.
           </p>
         </div>
 
@@ -170,7 +170,7 @@ export function IconsStage(): React.JSX.Element {
           <button
             type="button"
             onClick={handlePlayAll}
-            aria-label="Play all twelve icon animations"
+            aria-label="Play all thirty-two icon animations"
             className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-[#2A1B24] px-3.5 text-[12.5px] font-medium text-[#FFFCF7] transition hover:bg-[#3B2834] active:scale-95"
           >
             <Play size={12} fill="currentColor" aria-hidden="true" />

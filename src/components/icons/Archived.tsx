@@ -1,0 +1,34 @@
+import { useId } from "react";
+import { ChonkIcon, type ChonkIconProps } from "./ChonkIcon";
+
+export const ARCHIVED_DEFAULT_COLOR = "#8D5B4C";
+export const ARCHIVED_DURATION_MS = 620;
+
+export function Archived(props: ChonkIconProps): React.JSX.Element {
+  const maskId = useId();
+  return (
+    <ChonkIcon
+      {...props}
+      iconName="archived"
+      defaultLabel="Archived"
+      defaultColor={ARCHIVED_DEFAULT_COLOR}
+      durationMs={ARCHIVED_DURATION_MS}
+    >
+      <defs>
+        <mask id={maskId}>
+          <rect x="0" y="0" width="48" height="48" fill="white" />
+          <rect x="17.5" y="25.5" width="13" height="5.2" rx="2.6" fill="black" />
+        </mask>
+      </defs>
+      <g className="ci-part ci-card">
+        <rect x="14.5" y="11" width="19" height="12" rx="3.5" fill="currentColor" opacity="0.58" />
+      </g>
+      <g className="ci-part ci-arch-lid">
+        <rect x="5" y="9.5" width="38" height="8.5" rx="4.25" fill="currentColor" />
+      </g>
+      <g className="ci-part ci-arch-box" mask={`url(#${maskId})`}>
+        <rect x="8" y="19.5" width="32" height="22.5" rx="6.2" fill="currentColor" opacity="0.92" />
+      </g>
+    </ChonkIcon>
+  );
+}
