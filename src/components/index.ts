@@ -50,3 +50,25 @@ export {
   Zapped,
 } from "./icons";
 export type { ChonkIconProps, ChonkIconBaseProps, ChonkIconMeta, ChonkIconEntry } from "./icons";
+
+export {
+  AsciiDissolve,
+  AsciiFlameButton,
+  AsciiDecode,
+  AsciiOrbit3D,
+} from "./ascii";
+export type {
+  AsciiDissolveProps,
+  AsciiDissolveArtwork,
+  AsciiDissolvePalette,
+  AsciiFlameButtonProps,
+  AsciiFlamePalette,
+  AsciiDecodeProps,
+  AsciiDecodeTrigger,
+  AsciiDecodeDirection,
+  AsciiDecodeElement,
+  AsciiOrbit3DProps,
+  AsciiOrbitShape,
+  AsciiOrbitPalette,
+  AsciiPaletteName,
+} from "./ascii";

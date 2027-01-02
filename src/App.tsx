@@ -5,6 +5,7 @@ import { MascotSlot } from "./landing/MascotSlot";
 import { WeatherStage } from "./landing/WeatherStage";
 import { HoldStage } from "./landing/HoldStage";
 import { IconsStage } from "./landing/IconsStage";
+import { AsciiStage } from "./landing/AsciiStage";
 import { CLONE_COMMAND, copyText } from "./landing/HowToUse";
 
 function XIcon(): React.JSX.Element {
@@ -103,7 +104,7 @@ export default function App(): React.JSX.Element {
             {brand.tagline}
           </h1>
           <p className="mx-auto mt-2.5 max-w-lg text-balance text-[15px] leading-relaxed text-[#6A5761] sm:text-[15.5px]">
-            Three live pieces. Try them out, then copy the files.
+            Play with them live, then copy the files.
           </p>
 
           <button
@@ -140,6 +141,7 @@ export default function App(): React.JSX.Element {
         </section>
 
         <IconsStage />
+        <AsciiStage />
       </main>
 
       <footer className="mx-auto mt-12 flex w-full max-w-[1200px] flex-col gap-3 px-4 pb-8 pt-4 text-[13.5px] text-[#6A5761] sm:mt-16 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pb-10">
