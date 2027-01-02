@@ -4,6 +4,7 @@ import { brand } from "./brand";
 import { MascotSlot } from "./landing/MascotSlot";
 import { WeatherStage } from "./landing/WeatherStage";
 import { HoldStage } from "./landing/HoldStage";
+import { IconsStage } from "./landing/IconsStage";
 import { CLONE_COMMAND, copyText } from "./landing/HowToUse";
 
 function XIcon(): React.JSX.Element {
@@ -137,6 +138,8 @@ export default function App(): React.JSX.Element {
           <WeatherStage />
           <HoldStage />
         </section>
+
+        <IconsStage />
       </main>
 
       <footer className="mx-auto mt-12 flex w-full max-w-[1200px] flex-col gap-3 px-4 pb-8 pt-4 text-[13.5px] text-[#6A5761] sm:mt-16 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pb-10">

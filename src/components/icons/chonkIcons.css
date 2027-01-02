@@ -1,0 +1,728 @@
+/* ==========================================================================
+   Chonk Icons — compositor-only (transform + opacity) jelly animations.
+   Every story duration is strictly under 700ms.
+   ========================================================================== */
+
+.chonk-icon {
+  --ci-accent: #e8436a;
+  --ci-muted: #8e8088;
+  --ci-inner: #fffcf7;
+  --ci-current: var(--ci-muted);
+  --ci-duration: 600ms;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 26%;
+  background: transparent;
+  color: var(--ci-current);
+  cursor: pointer;
+  line-height: 0;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.chonk-icon[data-state="active"] {
+  --ci-current: var(--ci-accent);
+}
+
+.chonk-icon:focus-visible {
+  outline: 2px solid var(--ci-accent);
+  outline-offset: 4px;
+}
+
+.chonk-icon:active .chonk-icon__svg {
+  transform: scale(0.92, 0.9);
+}
+
+.chonk-icon__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Shared helper class for SVG sub-elements */
+.ci-part {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 160ms ease;
+}
+
+/* ==========================================================================
+   1. Liked — Crush & Leap (620ms)
+   ========================================================================== */
+
+.chonk-icon--liked .ci-heart {
+  transform-origin: 50% 82%;
+}
+
+.chonk-icon--liked .ci-spark {
+  opacity: 0;
+  transform: scale(0.2);
+}
+
+.chonk-icon--liked:hover:not([data-playing="true"]) .ci-heart {
+  transform: translateY(-1px) scale(1.06, 1.04) rotate(-4deg);
+}
+
+.chonk-icon--liked[data-playing="true"] .ci-heart {
+  animation: ci-liked-heart var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chonk-icon--liked[data-playing="true"] .ci-spark--tl {
+  animation: ci-spark-tl var(--ci-duration) ease-out both;
+}
+.chonk-icon--liked[data-playing="true"] .ci-spark--tr {
+  animation: ci-spark-tr var(--ci-duration) ease-out both;
+}
+.chonk-icon--liked[data-playing="true"] .ci-spark--bl {
+  animation: ci-spark-bl var(--ci-duration) ease-out both;
+}
+.chonk-icon--liked[data-playing="true"] .ci-spark--br {
+  animation: ci-spark-br var(--ci-duration) ease-out both;
+}
+
+@keyframes ci-liked-heart {
+  0% {
+    transform: translateY(0) scale(1, 1) rotate(0deg);
+  }
+  16% {
+    transform: translateY(2px) scale(1.18, 0.78) rotate(0deg);
+  }
+  38% {
+    transform: translateY(-6px) scale(0.86, 1.18) rotate(-8deg);
+  }
+  58% {
+    transform: translateY(0.5px) scale(1.16, 0.88) rotate(5deg);
+  }
+  78% {
+    transform: translateY(-1.5px) scale(0.96, 1.05) rotate(-2deg);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1) rotate(0deg);
+  }
+}
+
+@keyframes ci-spark-tl {
+  0%, 18% { opacity: 0; transform: translate(4px, 4px) scale(0.2); }
+  38% { opacity: 1; transform: translate(-2px, -3px) scale(1.1); }
+  72% { opacity: 0.7; transform: translate(-5px, -5px) scale(0.8); }
+  100% { opacity: 0; transform: translate(-7px, -7px) scale(0.1); }
+}
+
+@keyframes ci-spark-tr {
+  0%, 20% { opacity: 0; transform: translate(-4px, 4px) scale(0.2); }
+  40% { opacity: 1; transform: translate(2px, -3px) scale(1.05); }
+  74% { opacity: 0.7; transform: translate(5px, -5px) scale(0.8); }
+  100% { opacity: 0; transform: translate(7px, -7px) scale(0.1); }
+}
+
+@keyframes ci-spark-bl {
+  0%, 22% { opacity: 0; transform: translate(4px, -2px) scale(0.2); }
+  42% { opacity: 0.95; transform: translate(-3px, 1px) scale(0.95); }
+  76% { opacity: 0.55; transform: translate(-6px, 2px) scale(0.7); }
+  100% { opacity: 0; transform: translate(-7px, 3px) scale(0.1); }
+}
+
+@keyframes ci-spark-br {
+  0%, 22% { opacity: 0; transform: translate(-4px, -2px) scale(0.2); }
+  42% { opacity: 0.95; transform: translate(3px, 1px) scale(0.95); }
+  76% { opacity: 0.55; transform: translate(6px, 2px) scale(0.7); }
+  100% { opacity: 0; transform: translate(7px, 3px) scale(0.1); }
+}
+
+/* ==========================================================================
+   2. Saved — Ribbon Drop & Tuck (580ms)
+   ========================================================================== */
+
+.chonk-icon--saved .ci-ribbon {
+  transform-origin: 50% 14%;
+}
+
+.chonk-icon--saved .ci-pip {
+  opacity: 0.45;
+  transform: scale(0.85);
+}
+
+.chonk-icon--saved[data-state="active"] .ci-pip {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.chonk-icon--saved:hover:not([data-playing="true"]) .ci-ribbon {
+  transform: translateY(1.8px) scale(1.02, 1.04);
+}
+
+.chonk-icon--saved[data-playing="true"] .ci-ribbon {
+  animation: ci-saved-ribbon var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chonk-icon--saved[data-playing="true"] .ci-pip {
+  animation: ci-saved-pip var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ci-saved-ribbon {
+  0% { transform: translateY(0) scale(1, 1); }
+  20% { transform: translateY(-4.5px) scale(0.91, 1.1); }
+  48% { transform: translateY(4px) scale(1.13, 0.82); }
+  72% { transform: translateY(-1.8px) scale(0.96, 1.06); }
+  88% { transform: translateY(0.8px) scale(1.03, 0.97); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+@keyframes ci-saved-pip {
+  0% { opacity: 0.3; transform: translateY(0) scale(0.6); }
+  24% { opacity: 0.1; transform: translateY(-3px) scale(0.4); }
+  54% { opacity: 1; transform: translateY(2px) scale(1.35); }
+  78% { opacity: 1; transform: translateY(-1px) scale(0.9); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ==========================================================================
+   3. Sent — Pullback & Whoosh (640ms)
+   ========================================================================== */
+
+.chonk-icon--sent .ci-plane {
+  transform-origin: 50% 50%;
+}
+
+.chonk-icon--sent .ci-puff {
+  opacity: 0;
+  transform: scale(0.2);
+}
+
+.chonk-icon--sent:hover:not([data-playing="true"]) .ci-plane {
+  transform: translate(1.8px, -1.8px) rotate(-3deg);
+}
+
+.chonk-icon--sent[data-playing="true"] .ci-plane {
+  animation: ci-sent-plane var(--ci-duration) cubic-bezier(0.25, 0.8, 0.25, 1) both;
+}
+
+.chonk-icon--sent[data-playing="true"] .ci-puff--1 {
+  animation: ci-sent-puff1 var(--ci-duration) ease-out both;
+}
+
+.chonk-icon--sent[data-playing="true"] .ci-puff--2 {
+  animation: ci-sent-puff2 var(--ci-duration) ease-out both;
+}
+
+@keyframes ci-sent-plane {
+  0% { opacity: 1; transform: translate(0, 0) scale(1, 1) rotate(0deg); }
+  20% { opacity: 1; transform: translate(-4px, 3.5px) scale(0.92, 1.07) rotate(6deg); }
+  46% { opacity: 0; transform: translate(12px, -11px) scale(1.1, 0.88) rotate(-8deg); }
+  47% { opacity: 0; transform: translate(-11px, 10px) scale(0.84, 0.84) rotate(4deg); }
+  76% { opacity: 1; transform: translate(1px, -1px) scale(1.07, 0.94) rotate(-3deg); }
+  90% { opacity: 1; transform: translate(-0.4px, 0.4px) scale(0.98, 1.02) rotate(1deg); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1, 1) rotate(0deg); }
+}
+
+@keyframes ci-sent-puff1 {
+  0%, 18% { opacity: 0; transform: translate(2px, -2px) scale(0.3); }
+  36% { opacity: 0.95; transform: translate(-2px, 2px) scale(1.15); }
+  66% { opacity: 0; transform: translate(-7px, 7px) scale(0.2); }
+  100% { opacity: 0; transform: translate(-7px, 7px) scale(0.2); }
+}
+
+@keyframes ci-sent-puff2 {
+  0%, 24% { opacity: 0; transform: translate(3px, -3px) scale(0.2); }
+  44% { opacity: 0.85; transform: translate(-1px, 1px) scale(0.95); }
+  72% { opacity: 0; transform: translate(-5px, 5px) scale(0.2); }
+  100% { opacity: 0; transform: translate(-5px, 5px) scale(0.2); }
+}
+
+/* ==========================================================================
+   4. Copied — Deal & Snap (580ms)
+   ========================================================================== */
+
+.chonk-icon--copied .ci-sheet-back {
+  transform-origin: 40% 60%;
+}
+
+.chonk-icon--copied .ci-sheet-front {
+  transform-origin: 55% 55%;
+}
+
+.chonk-icon--copied .ci-line {
+  transform-origin: left center;
+}
+
+.chonk-icon--copied:hover:not([data-playing="true"]) .ci-sheet-back {
+  transform: translate(-1.2px, 1.2px) rotate(-3deg);
+}
+
+.chonk-icon--copied:hover:not([data-playing="true"]) .ci-sheet-front {
+  transform: translate(1.2px, -1.2px) rotate(2.5deg);
+}
+
+.chonk-icon--copied[data-playing="true"] .ci-sheet-back {
+  animation: ci-copied-back var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chonk-icon--copied[data-playing="true"] .ci-sheet-front {
+  animation: ci-copied-front var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chonk-icon--copied[data-playing="true"] .ci-line--1 {
+  animation: ci-copied-line var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: 60ms;
+}
+
+.chonk-icon--copied[data-playing="true"] .ci-line--2 {
+  animation: ci-copied-line var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: 110ms;
+}
+
+@keyframes ci-copied-back {
+  0% { transform: translate(0, 0) scale(1, 1) rotate(0deg); }
+  22% { transform: translate(-2.5px, 2px) scale(0.95, 1.04) rotate(-5deg); }
+  58% { transform: translate(1px, -0.5px) scale(1.04, 0.96) rotate(1.5deg); }
+  100% { transform: translate(0, 0) scale(1, 1) rotate(0deg); }
+}
+
+@keyframes ci-copied-front {
+  0% { transform: translate(0, 0) scale(1, 1) rotate(0deg); }
+  24% { transform: translate(4.5px, -4.5px) scale(1.05, 0.96) rotate(7deg); }
+  54% { transform: translate(-0.8px, 1px) scale(1.1, 0.9) rotate(-2deg); }
+  76% { transform: translate(0.4px, -0.4px) scale(0.97, 1.03) rotate(1deg); }
+  100% { transform: translate(0, 0) scale(1, 1) rotate(0deg); }
+}
+
+@keyframes ci-copied-line {
+  0% { opacity: 1; transform: scaleX(1); }
+  20% { opacity: 0.3; transform: scaleX(0.3); }
+  54% { opacity: 1; transform: scaleX(1.08); }
+  100% { opacity: 1; transform: scaleX(1); }
+}
+
+/* ==========================================================================
+   5. Deleted — Lid Flip & Chomp (640ms)
+   ========================================================================== */
+
+.chonk-icon--deleted .ci-bin {
+  transform-origin: 50% 88%;
+}
+
+.chonk-icon--deleted .ci-lid {
+  transform-origin: 18% 82%;
+}
+
+.chonk-icon--deleted .ci-scrap {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.4);
+}
+
+.chonk-icon--deleted:hover:not([data-playing="true"]) .ci-lid {
+  transform: translateY(-0.5px) rotate(-13deg);
+}
+
+.chonk-icon--deleted[data-playing="true"] .ci-bin {
+  animation: ci-deleted-bin var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chonk-icon--deleted[data-playing="true"] .ci-lid {
+  animation: ci-deleted-lid var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chonk-icon--deleted[data-playing="true"] .ci-scrap {
+  animation: ci-deleted-scrap var(--ci-duration) cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+
+@keyframes ci-deleted-lid {
+  0% { transform: translateY(0) rotate(0deg); }
+  24% { transform: translateY(-1.5px) rotate(-46deg); }
+  46% { transform: translateY(-1.5px) rotate(-52deg); }
+  66% { transform: translateY(0.5px) rotate(6deg); }
+  82% { transform: translateY(-0.5px) rotate(-3deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+
+@keyframes ci-deleted-bin {
+  0% { transform: scale(1, 1); }
+  18% { transform: scale(1.08, 0.91); }
+  42% { transform: scale(0.95, 1.05); }
+  68% { transform: scale(1.15, 0.84); }
+  84% { transform: scale(0.96, 1.05); }
+  100% { transform: scale(1, 1); }
+}
+
+@keyframes ci-deleted-scrap {
+  0%, 10% { opacity: 0; transform: translate(2px, -6px) scale(0.3) rotate(0deg); }
+  26% { opacity: 1; transform: translate(1px, -11px) scale(1.05) rotate(25deg); }
+  52% { opacity: 1; transform: translate(0, 2px) scale(0.85) rotate(85deg); }
+  58%, 100% { opacity: 0; transform: translate(0, 5px) scale(0.2) rotate(110deg); }
+}
+
+/* ==========================================================================
+   6. Downloaded — Hop & Catch (620ms)
+   ========================================================================== */
+
+.chonk-icon--downloaded .ci-arrow {
+  transform-origin: 50% 80%;
+}
+
+.chonk-icon--downloaded .ci-tray {
+  transform-origin: 50% 85%;
+}
+
+.chonk-icon--downloaded:hover:not([data-playing="true"]) .ci-arrow {
+  transform: translateY(2px);
+}
+
+.chonk-icon--downloaded[data-playing="true"] .ci-arrow {
+  animation: ci-dl-arrow var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chonk-icon--downloaded[data-playing="true"] .ci-tray {
+  animation: ci-dl-tray var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ci-dl-arrow {
+  0% { transform: translateY(0) scale(1, 1); }
+  20% { transform: translateY(-5.5px) scale(0.92, 1.1); }
+  46% { transform: translateY(4px) scale(0.88, 1.16); }
+  66% { transform: translateY(-2.4px) scale(1.08, 0.92); }
+  84% { transform: translateY(0.8px) scale(0.97, 1.03); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+@keyframes ci-dl-tray {
+  0%, 34% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(2px) scale(1.15, 0.78); }
+  72% { transform: translateY(-1px) scale(0.95, 1.07); }
+  88% { transform: translateY(0.4px) scale(1.03, 0.97); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+/* ==========================================================================
+   7. Starred — Twist, Twirl & Twinkle (640ms)
+   ========================================================================== */
+
+.chonk-icon--starred .ci-star {
+  transform-origin: 50% 52%;
+}
+
+.chonk-icon--starred .ci-twinkle {
+  opacity: 0;
+  transform: scale(0.15);
+}
+
+.chonk-icon--starred:hover:not([data-playing="true"]) .ci-star {
+  transform: scale(1.06) rotate(-7deg);
+}
+
+.chonk-icon--starred[data-playing="true"] .ci-star {
+  animation: ci-star-spin var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chonk-icon--starred[data-playing="true"] .ci-twinkle--1 {
+  animation: ci-twinkle var(--ci-duration) ease-out both;
+  animation-delay: 80ms;
+}
+
+.chonk-icon--starred[data-playing="true"] .ci-twinkle--2 {
+  animation: ci-twinkle var(--ci-duration) ease-out both;
+  animation-delay: 140ms;
+}
+
+.chonk-icon--starred[data-playing="true"] .ci-twinkle--3 {
+  animation: ci-twinkle var(--ci-duration) ease-out both;
+  animation-delay: 190ms;
+}
+
+@keyframes ci-star-spin {
+  0% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+  18% { transform: translateY(1.5px) scale(1.15, 0.82) rotate(-18deg); }
+  48% { transform: translateY(-5px) scale(0.93, 1.1) rotate(58deg); }
+  70% { transform: translateY(0.5px) scale(1.1, 0.91) rotate(78deg); }
+  86% { transform: translateY(-1px) scale(0.97, 1.03) rotate(70deg); }
+  100% { transform: translateY(0) scale(1, 1) rotate(72deg); }
+}
+
+@keyframes ci-twinkle {
+  0%, 14% { opacity: 0; transform: scale(0.15) rotate(0deg); }
+  38% { opacity: 1; transform: scale(1.2) rotate(45deg); }
+  72% { opacity: 0.7; transform: scale(0.85) rotate(90deg); }
+  100% { opacity: 0; transform: scale(0.1) rotate(120deg); }
+}
+
+/* ==========================================================================
+   8. Locked — Shackle Drop & Clunk (580ms)
+   ========================================================================== */
+
+.chonk-icon--locked .ci-shackle {
+  transform-origin: 72% 88%;
+  transform: translateY(-4px);
+}
+
+.chonk-icon--locked[data-state="active"] .ci-shackle {
+  transform: translateY(0);
+}
+
+.chonk-icon--locked .ci-lock-body {
+  transform-origin: 50% 85%;
+}
+
+.chonk-icon--locked:hover:not([data-playing="true"]) .ci-shackle {
+  transform: translateY(-5.5px);
+}
+
+.chonk-icon--locked[data-state="active"]:hover:not([data-playing="true"]) .ci-shackle {
+  transform: translateY(-1.5px);
+}
+
+.chonk-icon--locked[data-playing="true"] .ci-shackle {
+  animation: ci-lock-shackle var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chonk-icon--locked[data-playing="true"] .ci-lock-body {
+  animation: ci-lock-body var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ci-lock-shackle {
+  0% { transform: translateY(-3.5px) rotate(-10deg); }
+  22% { transform: translateY(-6.5px) rotate(-12deg); }
+  46% { transform: translateY(1.2px) rotate(0deg); }
+  66% { transform: translateY(-0.6px) rotate(0deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+
+@keyframes ci-lock-body {
+  0%, 34% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+  48% { transform: translateY(2px) scale(1.15, 0.83) rotate(0deg); }
+  64% { transform: translateY(-0.8px) scale(0.95, 1.06) rotate(-5deg); }
+  80% { transform: translateY(0) scale(1.03, 0.97) rotate(3.5deg); }
+  100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+}
+
+/* ==========================================================================
+   9. Muted — Shush & Slash (560ms)
+   ========================================================================== */
+
+.chonk-icon--muted .ci-speaker {
+  transform-origin: 45% 50%;
+}
+
+.chonk-icon--muted .ci-wave {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+}
+
+.chonk-icon--muted[data-state="active"] .ci-wave {
+  opacity: 0;
+  transform: translateX(4px) scale(0.6);
+}
+
+.chonk-icon--muted .ci-slash {
+  opacity: 0;
+  transform-origin: 50% 50%;
+  transform: scale(0.2) rotate(-8deg);
+}
+
+.chonk-icon--muted[data-state="active"] .ci-speaker {
+  transform: translateX(4.5px);
+}
+
+.chonk-icon--muted[data-state="active"] .ci-slash {
+  opacity: 1;
+  transform: translateX(4.5px) scale(1) rotate(0deg);
+}
+
+.chonk-icon--muted:hover:not([data-playing="true"]) .ci-speaker {
+  transform: translateX(-1.2px) rotate(-3deg);
+}
+
+.chonk-icon--muted[data-state="active"]:hover:not([data-playing="true"]) .ci-speaker {
+  transform: translateX(3.3px) rotate(-3deg);
+}
+
+.chonk-icon--muted[data-playing="true"] .ci-speaker {
+  animation: ci-mute-speaker var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chonk-icon--muted[data-playing="true"] .ci-wave--1 {
+  animation: ci-mute-wave var(--ci-duration) ease-out both;
+}
+
+.chonk-icon--muted[data-playing="true"] .ci-wave--2 {
+  animation: ci-mute-wave var(--ci-duration) ease-out both;
+  animation-delay: 40ms;
+}
+
+.chonk-icon--muted[data-playing="true"] .ci-slash {
+  animation: ci-mute-slash var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ci-mute-speaker {
+  0% { transform: translateX(0) scale(1, 1) rotate(0deg); }
+  20% { transform: translateX(1px) scale(1.07, 0.94) rotate(2deg); }
+  48% { transform: translateX(1.5px) scale(0.91, 1.09) rotate(-5deg); }
+  74% { transform: translateX(5.2px) scale(1.05, 0.96) rotate(2deg); }
+  100% { transform: translateX(4.5px) scale(1, 1) rotate(0deg); }
+}
+
+@keyframes ci-mute-wave {
+  0% { opacity: 1; transform: translateX(0) scale(1); }
+  28% { opacity: 0.9; transform: translateX(1px) scale(1.08); }
+  58%, 100% { opacity: 0; transform: translateX(6px) scale(0.45); }
+}
+
+@keyframes ci-mute-slash {
+  0%, 16% { opacity: 0; transform: translate(0.5px, -4px) scale(0.25); }
+  46% { opacity: 1; transform: translate(5.2px, 0.8px) scale(1.14); }
+  72% { opacity: 1; transform: translate(4.1px, -0.4px) scale(0.96); }
+  100% { opacity: 1; transform: translate(4.5px, 0) scale(1); }
+}
+
+/* ==========================================================================
+   10. Refreshed — Wind-up & Spin (660ms)
+   ========================================================================== */
+
+.chonk-icon--refreshed .ci-loop {
+  transform-origin: 50% 50%;
+}
+
+.chonk-icon--refreshed:hover:not([data-playing="true"]) .ci-loop {
+  transform: rotate(28deg) scale(1.04);
+}
+
+.chonk-icon--refreshed[data-playing="true"] .ci-loop {
+  animation: ci-refresh-spin var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ci-refresh-spin {
+  0% { transform: rotate(0deg) scale(1, 1); }
+  18% { transform: rotate(-30deg) scale(1.08, 0.93); }
+  64% { transform: rotate(382deg) scale(0.94, 1.07); }
+  82% { transform: rotate(352deg) scale(1.05, 0.96); }
+  100% { transform: rotate(360deg) scale(1, 1); }
+}
+
+/* ==========================================================================
+   11. Checked — Stamp & Pop (600ms)
+   ========================================================================== */
+
+.chonk-icon--checked .ci-badge {
+  transform-origin: 50% 80%;
+}
+
+.chonk-icon--checked .ci-check {
+  transform-origin: 42% 66%;
+}
+
+.chonk-icon--checked:hover:not([data-playing="true"]) .ci-badge {
+  transform: scale(1.05) rotate(-4deg);
+}
+
+.chonk-icon--checked:hover:not([data-playing="true"]) .ci-check {
+  transform: translateY(-0.8px) scale(1.05);
+}
+
+.chonk-icon--checked[data-playing="true"] .ci-badge {
+  animation: ci-checked-badge var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chonk-icon--checked[data-playing="true"] .ci-check {
+  animation: ci-checked-tick var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ci-checked-badge {
+  0% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+  18% { transform: translateY(2.5px) scale(1.18, 0.8) rotate(0deg); }
+  44% { transform: translateY(-2.8px) scale(0.9, 1.12) rotate(-3deg); }
+  68% { transform: translateY(0.8px) scale(1.07, 0.94) rotate(2deg); }
+  100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+}
+
+@keyframes ci-checked-tick {
+  0%, 10% { opacity: 0; transform: translate(-2px, 3px) scale(0.3) rotate(-18deg); }
+  42% { opacity: 1; transform: translate(0.5px, -1px) scale(1.22) rotate(6deg); }
+  68% { opacity: 1; transform: translate(0, 0.3px) scale(0.93) rotate(-3deg); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+}
+
+/* ==========================================================================
+   12. Notified — Ring, Ding & Clapper Lag (660ms)
+   ========================================================================== */
+
+.chonk-icon--notified .ci-bell {
+  transform-origin: 50% 10%;
+}
+
+.chonk-icon--notified .ci-clapper {
+  transform-origin: 50% 10%;
+}
+
+.chonk-icon--notified .ci-dot {
+  opacity: 0;
+  transform: scale(0.2);
+}
+
+.chonk-icon--notified[data-state="active"] .ci-dot {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.chonk-icon--notified:hover:not([data-playing="true"]) .ci-bell {
+  transform: rotate(9deg);
+}
+
+.chonk-icon--notified[data-playing="true"] .ci-bell {
+  animation: ci-bell-swing var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chonk-icon--notified[data-playing="true"] .ci-clapper {
+  animation: ci-clapper-lag var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chonk-icon--notified[data-playing="true"] .ci-dot {
+  animation: ci-bell-dot var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ci-bell-swing {
+  0% { transform: rotate(0deg) scale(1, 1); }
+  14% { transform: rotate(-18deg) scale(1.06, 0.94); }
+  30% { transform: rotate(16deg) scale(0.96, 1.04); }
+  48% { transform: rotate(-11deg) scale(1.02, 0.98); }
+  66% { transform: rotate(6deg) scale(1, 1); }
+  84% { transform: rotate(-2.5deg) scale(1, 1); }
+  100% { transform: rotate(0deg) scale(1, 1); }
+}
+
+@keyframes ci-clapper-lag {
+  0% { transform: translateX(0) rotate(0deg); }
+  18% { transform: translateX(2.5px) rotate(-14deg); }
+  36% { transform: translateX(-3px) rotate(14deg); }
+  54% { transform: translateX(2px) rotate(-9deg); }
+  72% { transform: translateX(-1px) rotate(4deg); }
+  100% { transform: translateX(0) rotate(0deg); }
+}
+
+@keyframes ci-bell-dot {
+  0%, 16% { opacity: 0; transform: translate(0, 3px) scale(0.2); }
+  42% { opacity: 1; transform: translate(0, -2.5px) scale(1.32); }
+  68% { opacity: 1; transform: translate(0, 0.6px) scale(0.9); }
+  84% { opacity: 1; transform: translate(0, -0.4px) scale(1.06); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+
+/* ==========================================================================
+   Reduced motion — convey active state cleanly without bounce
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .chonk-icon,
+  .chonk-icon * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
