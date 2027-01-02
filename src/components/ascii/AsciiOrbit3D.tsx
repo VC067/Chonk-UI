@@ -46,8 +46,10 @@ interface OrbitPaletteSpec {
   bg: string;
   low: [number, number, number];
   mid: [number, number, number];
+  warm?: [number, number, number];
   spec: [number, number, number];
   shadow: [number, number, number];
+  shadowAlpha: number;
 }
 
 const ORBIT_PALETTES: Record<AsciiOrbitPalette, OrbitPaletteSpec> = {
@@ -56,21 +58,25 @@ const ORBIT_PALETTES: Record<AsciiOrbitPalette, OrbitPaletteSpec> = {
     low: hexToRgb("#5B434F"),
     mid: hexToRgb("#EEDCCB"),
     spec: hexToRgb("#FFF8EE"),
-    shadow: hexToRgb("#44303B"),
+    shadow: hexToRgb("#725666"),
+    shadowAlpha: 0.8,
   },
   ember: {
     bg: "#191015",
     low: hexToRgb("#6E2B2A"),
     mid: hexToRgb("#F08A4B"),
     spec: hexToRgb("#FFF3E0"),
-    shadow: hexToRgb("#4F2026"),
+    shadow: hexToRgb("#8C3B32"),
+    shadowAlpha: 0.78,
   },
   light: {
     bg: "#F3F0EC",
     low: hexToRgb("#B5A19A"),
     mid: hexToRgb("#3A2531"),
+    warm: hexToRgb("#7E4943"),
     spec: hexToRgb("#C94F38"),
-    shadow: hexToRgb("#C9B8AE"),
+    shadow: hexToRgb("#A8948A"),
+    shadowAlpha: 0.78,
   },
 };
 
@@ -409,7 +415,8 @@ export function AsciiOrbit3D({
         const ndl = Math.max(0, nx1 * KEY_LIGHT.x + ny2 * KEY_LIGHT.y + nz2 * KEY_LIGHT.z);
         const fill = Math.max(0, nx1 * FILL_LIGHT.x + ny2 * FILL_LIGHT.y + nz2 * FILL_LIGHT.z) * 0.34;
         const ndh = Math.max(0, nx1 * KEY_HALF.x + ny2 * KEY_HALF.y + nz2 * KEY_HALF.z);
-        const rawSpec = Math.pow(ndh, 24);
+        // Broader, softer Blinn-Phong lobe prevents tight red/white specular cliffs
+        const rawSpec = Math.pow(ndh, 14);
         const depthCue = clamp01((z2 + 2.0) / 3.8);
         // Gate specular smoothly by depth & upward-facing normal so underside shadows never pop stray bright pixels
         const spec = rawSpec * smoothstep(0.28, 0.85, depthCue) * smoothstep(-0.15, 0.45, ny2);
@@ -493,7 +500,7 @@ export function AsciiOrbit3D({
 
       // Grounded broad elliptical ASCII studio shadow underneath the floating sculpture
       if (showShadow) {
-        const shadowRow = Math.min(rows - 2, Math.round(rows * 0.855));
+        const shadowRow = Math.min(rows - 2, Math.round(rows * 0.84));
         const shadowRadCol = Math.max(7, Math.round((minPx * 0.29) / cellW));
         const shadowRadRow = Math.max(1.5, 2.05 / Math.max(0.5, charAspect));
         for (let r = Math.max(0, shadowRow - 3); r <= Math.min(rows - 1, shadowRow + 3); r++) {
@@ -508,16 +515,11 @@ export function AsciiOrbit3D({
             const dc = (c - centerCol) / shadowRadCol;
             const dist = Math.hypot(dc, dr);
             if (dist > 1) continue;
-            const fade = Math.pow(1 - dist, 1.55);
-            const ch = fade > 0.68 ? ":" : fade > 0.34 ? "·" : ".";
+            const fade = Math.pow(1 - dist, 1.4);
+            const ch = fade > 0.62 ? ":" : fade > 0.3 ? "·" : ".";
             const x = gridOffsetX + (c + 0.5) * cellW;
             const y = gridOffsetY + (r + 0.5) * cellH;
-            ctx!.fillStyle = mixRgb(
-              pal.shadow,
-              pal.mid,
-              palette === "light" ? 0.14 : 0.08,
-              fade * (palette === "light" ? 0.72 : 0.66),
-            );
+            ctx!.fillStyle = mixRgb(pal.shadow, pal.mid, 0.08, fade * pal.shadowAlpha);
             ctx!.fillText(ch, x, y);
           }
         }
@@ -538,14 +540,24 @@ export function AsciiOrbit3D({
           if (ch === " ") continue;
 
           const x = gridOffsetX + (c + 0.5) * cellW;
-          const specMix = smoothstep(0.08, 0.72, sp);
+          const specMix = smoothstep(0.02, 0.85, sp) * 0.68;
           let color: string;
           if (palette === "light") {
             const t = clamp01(l * 1.05);
             const body = mixRgb(pal.low, pal.mid, t, clamp01(0.45 + t * 0.55));
-            color = specMix > 0.02
-              ? mixRgb(pal.mid, pal.spec, specMix, clamp01(0.75 + specMix * 0.25))
-              : body;
+            if (specMix > 0.01 && pal.warm) {
+              // Two-stop transition (#3A2531 -> #7E4943 -> #C94F38) eliminates hard red-patch cliffs
+              const warmStep = clamp01(specMix / 0.34);
+              const coralStep = clamp01((specMix - 0.24) / 0.44);
+              const warmMix: [number, number, number] = [
+                Math.round(lerp(pal.mid[0], pal.warm[0], warmStep)),
+                Math.round(lerp(pal.mid[1], pal.warm[1], warmStep)),
+                Math.round(lerp(pal.mid[2], pal.warm[2], warmStep)),
+              ];
+              color = mixRgb(warmMix, pal.spec, coralStep, clamp01(0.76 + specMix * 0.3));
+            } else {
+              color = body;
+            }
           } else {
             const baseMix = clamp01(l * 1.08 + rm * 0.26);
             const body = mixRgb(pal.low, pal.mid, baseMix, clamp01(0.46 + l * 0.54));

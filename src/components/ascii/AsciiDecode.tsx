@@ -32,7 +32,7 @@ export interface AsciiDecodeProps {
   onComplete?: () => void;
 }
 
-const DEFAULT_DECODE_CHARSET = "·:;-~=+*#%01";
+const DEFAULT_DECODE_CHARSET = "·:;-~=+*#%@";
 
 function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - t, 3);

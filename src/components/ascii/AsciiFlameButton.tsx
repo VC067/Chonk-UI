@@ -105,22 +105,23 @@ const FLAME_PALETTES: Record<AsciiFlamePalette, FlamePaletteSpec> = {
   },
   ink: {
     stops: [
-      hexToRgb("#E8D3C6"),
-      hexToRgb("#D47656"),
-      hexToRgb("#A83928"),
-      hexToRgb("#2A1B24"),
+      hexToRgb("#E2D8D2"),
+      hexToRgb("#B8A9A1"),
+      hexToRgb("#6B5560"),
+      hexToRgb("#3A2531"),
     ],
+    // True warm ink-smoke ramp with zero unintended orange blush
     exteriorStops: [
-      hexToRgb("#D89D82"),
-      hexToRgb("#C95C42"),
-      hexToRgb("#8F2E28"),
-      hexToRgb("#2A1B24"),
+      hexToRgb("#B8A9A1"),
+      hexToRgb("#6B5560"),
+      hexToRgb("#3A2531"),
+      hexToRgb("#1B1318"),
     ],
     scrimRgb: hexToRgb("#FAF4EC"),
-    surfaceClass: "bg-[#FAF4EC] text-[#2A1B24]",
+    surfaceClass: "bg-[#FAF4EC] text-[#2A1B24] ring-1 ring-[#2A1B24]/15",
     textClass: "drop-shadow-[0_1px_6px_rgba(250,244,236,0.96)]",
-    borderGlow: "rgba(201, 79, 56, 0.28)",
-    sparkColor: hexToRgb("#B33D2A"),
+    borderGlow: "rgba(42, 27, 36, 0.16)",
+    sparkColor: hexToRgb("#4A3640"),
   },
 };
 
@@ -227,14 +228,17 @@ export function AsciiFlameButton({
 
   useEffect(() => {
     stateRef.current.active = active;
-    if (active) {
-      stateRef.current.flare = Math.max(stateRef.current.flare, reducedMotion ? 0.35 : 0.45);
-    }
     if (reducedMotion) {
-      stateRef.current.surge = active ? 0.92 : 0;
-      stateRef.current.flare = active ? 0.32 : 0;
+      // Derive static reduced-motion state solely from `active` (never pin transient flare)
+      stateRef.current.surge = active ? 0.85 : 0;
+      stateRef.current.flare = 0;
+      stateRef.current.pulseWave = 0;
       stateRef.current.sparks = [];
       redrawRef.current?.();
+      return;
+    }
+    if (active) {
+      stateRef.current.flare = Math.max(stateRef.current.flare, 0.32);
     }
   }, [active, reducedMotion]);
 
@@ -344,9 +348,17 @@ export function AsciiFlameButton({
       ctx!.translate(auraCenterX, auraCenterY);
       ctx!.scale(1, auraRy / Math.max(1, auraRx));
       const aura = ctx!.createRadialGradient(0, 0, 2, 0, 0, auraRx);
-      aura.addColorStop(0, mixRgb(pal.stops[2], pal.stops[1], 0.45, clamp01(0.16 + st.surge * 0.1 + st.flare * 0.14)));
-      aura.addColorStop(0.55, mixRgb(pal.stops[1], pal.stops[0], 0.5, clamp01(0.06 + st.surge * 0.05)));
-      aura.addColorStop(1, mixRgb(pal.stops[1], pal.stops[0], 0.5, 0));
+      const auraColorA = palette === "ink" ? pal.exteriorStops[1] : pal.stops[2];
+      const auraColorB = palette === "ink" ? pal.exteriorStops[0] : pal.stops[1];
+      aura.addColorStop(
+        0,
+        mixRgb(auraColorA, auraColorB, 0.45, clamp01((palette === "ink" ? 0.1 : 0.15) + st.surge * 0.08 + st.flare * 0.12)),
+      );
+      aura.addColorStop(
+        0.55,
+        mixRgb(auraColorB, pal.stops[0], 0.5, clamp01((palette === "ink" ? 0.04 : 0.055) + st.surge * 0.04)),
+      );
+      aura.addColorStop(1, mixRgb(auraColorB, pal.stops[0], 0.5, 0));
       ctx!.fillStyle = aura;
       ctx!.beginPath();
       ctx!.arc(0, 0, auraRx, 0, Math.PI * 2);
@@ -380,7 +392,8 @@ export function AsciiFlameButton({
 
         const startRow = insidePill ? Math.floor(padTop / cellH) : 0;
         const endRow = insidePill ? rows : Math.ceil((padTop + 6) / cellH);
-        const tongueReach = clamp(padTop * (0.64 + st.surge * 0.24 + st.flare * 0.16), 38, padTop - 4);
+        const tongueReach = clamp(padTop * (0.68 + st.surge * 0.22 + st.flare * 0.14), 40, padTop - 3);
+        const extEnergy = clamp(energy * (st.active ? 0.84 : 0.92), 0.2, 1.38);
 
         for (let r = startRow; r < endRow; r++) {
           const y = (r + 0.5) * cellH;
@@ -389,7 +402,7 @@ export function AsciiFlameButton({
             const normX = clamp01((x - padSide) / btnW);
             // Smooth shoulder taper that narrows organically at the pill ends
             const edgeDist = Math.abs(normX - 0.5) * 2;
-            const bell = Math.pow(clamp01(1 - Math.pow(edgeDist, 2.0)), 0.85);
+            const bell = Math.pow(clamp01(1 - Math.pow(edgeDist, 2.0)), 0.88);
             if (bell < 0.05) continue;
 
             // Curl sway advected upward for crisp flickering flame tongues
@@ -399,51 +412,54 @@ export function AsciiFlameButton({
             const n = fbm2D(nx, ny);
             const nDetail = fbm2D(nx * 2.15 + 5.1, ny * 1.9 - elapsed * 1.35);
 
-            // Multi-harmonic column-varied tongue heights so silhouette licks upward instead of forming a flat dome
-            const tongueA = 0.55 + 0.45 * Math.sin(normX * Math.PI * 5.0 - 0.7 + elapsed * 1.9);
-            const tongueB = 0.62 + 0.38 * Math.sin(normX * Math.PI * 9.0 + 1.3 - elapsed * 2.7);
-            const tongueNoise = 0.52 + 0.78 * fbm2D(normX * 7.5 + 1.8, -elapsed * 1.15);
-            const localReach = tongueReach * clamp(0.42 + 0.62 * (tongueA * 0.52 + tongueB * 0.28 + tongueNoise * 0.2), 0.32, 1.12) * (0.48 + 0.52 * bell);
+            // Sharp 2-3 peak multi-harmonic envelope carves distinct licking tongues with clear valleys
+            const tongueA = Math.pow(0.5 + 0.5 * Math.sin(normX * Math.PI * 5.0 - 0.55 + elapsed * 1.9), 1.35);
+            const tongueB = 0.5 + 0.5 * Math.sin(normX * Math.PI * 8.0 + 1.4 - elapsed * 2.6);
+            const tongueNoise = fbm2D(normX * 7.5 + 1.8, -elapsed * 1.15);
+            const peakMask = clamp(tongueA * 0.58 + tongueB * 0.24 + tongueNoise * 0.18, 0, 1);
+            const localReach = tongueReach * clamp(0.18 + 0.82 * peakMask, 0.16, 1.12) * (0.45 + 0.55 * bell);
 
             const turbulence = n * 0.62 + nDetail * 0.38;
 
             let heat = 0;
             if (insidePill) {
               const distFromBottom = clamp01((padTop + btnH - y) / btnH);
-              const baseHeat = smoothstep(0.95, 0.0, distFromBottom) * 0.42;
-              const rimHeat = smoothstep(0.58, 1.0, distFromBottom) * 0.74;
+              const baseHeat = smoothstep(0.92, 0.0, distFromBottom) * (palette === "ink" ? 0.24 : 0.34);
+              const rimHeat = smoothstep(0.62, 1.0, distFromBottom) * (palette === "ink" ? 0.3 : 0.62);
               const pulseBoost =
                 st.pulseWave > 0.01
-                  ? Math.max(0, 1 - Math.abs(normX - 0.5) * 1.75 - (1 - st.pulseWave) * 0.65) * 0.38 * st.pulseWave
+                  ? Math.max(0, 1 - Math.abs(normX - 0.5) * 1.75 - (1 - st.pulseWave) * 0.65) * 0.34 * st.pulseWave
                   : 0;
-              // Gently calm the interior center horizontally behind the button label
+              // Quiet center interior behind the label so button copy stays effortlessly crisp
               const centerQuiet =
-                smoothstep(0.1, 0.3, normX) *
-                smoothstep(0.9, 0.7, normX) *
-                smoothstep(0.12, 0.34, distFromBottom) *
-                smoothstep(0.86, 0.62, distFromBottom);
-              heat = ((baseHeat + rimHeat) * (0.44 + turbulence * 0.92) * energy + pulseBoost) * bell;
-              heat *= lerp(1, palette === "ink" ? 0.16 : 0.28, centerQuiet);
+                smoothstep(0.08, 0.28, normX) *
+                smoothstep(0.92, 0.72, normX) *
+                smoothstep(0.1, 0.32, distFromBottom) *
+                smoothstep(0.88, 0.64, distFromBottom);
+              heat = ((baseHeat + rimHeat) * (0.4 + turbulence * 0.88) * energy + pulseBoost) * bell;
+              heat *= lerp(1, palette === "ink" ? 0.08 : 0.24, centerQuiet);
             } else {
               // Strictly above the top pill edge — skip anything below padTop + 6
               const heightAbove = (padTop + 6 - y) / localReach;
               if (heightAbove < 0 || heightAbove > 1.0) continue;
-              const verticalFade = Math.pow(clamp01(1 - heightAbove), 1.55);
-              heat = verticalFade * (0.42 + turbulence * 1.28) * bell * energy;
+              const verticalFade = Math.pow(clamp01(1 - heightAbove), 1.78);
+              const coreBoost = 0.72 + 0.44 * peakMask;
+              heat = verticalFade * (0.3 + turbulence * 1.12) * coreBoost * bell * extEnergy;
               // Crisp flickering taper at the very tips
-              if (heightAbove > 0.55) {
-                heat *= smoothstep(1.0, 0.52, heightAbove) * (0.72 + nDetail * 0.58);
+              if (heightAbove > 0.48) {
+                heat *= smoothstep(1.0, 0.46, heightAbove) * (0.68 + nDetail * 0.56);
               }
             }
 
             if (heat < 0.12) continue;
 
-            const idx = clamp(Math.round(clamp01(heat * 0.94) * lastRampIdx), 1, lastRampIdx);
+            const idx = clamp(Math.round(clamp01(heat * 0.92) * lastRampIdx), 1, lastRampIdx);
             const ch = ramp[idx];
             if (ch === " ") continue;
 
             const rgb = sampleFlameColor(insidePill ? pal.stops : pal.exteriorStops, heat);
-            const alpha = clamp01(smoothstep(0.1, 0.44, heat) * (insidePill ? 0.9 : 0.96));
+            const maxAlpha = insidePill ? (palette === "ink" ? 0.28 : 0.78) : 0.96;
+            const alpha = clamp01(smoothstep(0.1, 0.46, heat) * maxAlpha);
             ctx!.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha.toFixed(3)})`;
             ctx!.fillText(ch, x, y + 0.5);
           }
@@ -542,16 +558,12 @@ export function AsciiFlameButton({
         : null;
     io?.observe(button);
 
-    // Expose a subtle burst helper on click via dataset event listener
+    // Trigger a live click burst without pinning flare under prefers-reduced-motion
     const handleClickFlare = () => {
-      if (disabled) return;
-      stateRef.current.flare = reducedMotion ? 0.45 : 1.0;
-      stateRef.current.pulseWave = reducedMotion ? 0 : 1.0;
-      if (!reducedMotion) {
-        emitBurst(10, 1.35);
-      } else {
-        renderFrame(0);
-      }
+      if (disabled || reducedMotion) return;
+      stateRef.current.flare = 1.0;
+      stateRef.current.pulseWave = 1.0;
+      emitBurst(10, 1.35);
     };
     button.addEventListener("click", handleClickFlare);
 
