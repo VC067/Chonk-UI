@@ -1,11 +1,10 @@
-import { useId } from "react";
-import { ChonkIcon, type ChonkIconProps } from "./ChonkIcon";
+import { ChonkIcon, useMaskId, type ChonkIconProps } from "./ChonkIcon";
 
 export const TAGGED_DEFAULT_COLOR = "#EC6F2E";
 export const TAGGED_DURATION_MS = 640;
 
 export function Tagged(props: ChonkIconProps): React.JSX.Element {
-  const maskId = useId();
+  const maskId = useMaskId();
   return (
     <ChonkIcon
       {...props}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import "./chonkIcons.css";
 
 export interface ChonkIconProps
@@ -50,6 +50,15 @@ export interface ChonkIconMeta {
   durationMs: number;
   story: string;
   usage: string;
+}
+
+/**
+ * Generates a colon-free ID safe for SVG `url(#...)` references across
+ * browsers, CSS parsers, and serializers.
+ */
+export function useMaskId(suffix = ""): string {
+  const raw = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  return suffix ? `ci-${raw}-${suffix}` : `ci-${raw}`;
 }
 
 function usePrefersReducedMotion(): boolean {
@@ -130,49 +139,59 @@ export function ChonkIcon({
     }, durationMs + 40);
   };
 
+  // Reset refs and clear timer on unmount so React StrictMode re-mount
+  // properly replays initial `animate={true}` / `animate={> 0}` without
+  // leaving `data-playing="true"` stuck.
   useEffect(() => {
-    return () => stopTimer();
+    return () => {
+      stopTimer();
+      prevAnimateRef.current = undefined;
+      setPlaying(false);
+    };
   }, []);
 
-  // Respond to programmatic `animate` prop changes
+  // Combined effect prevents double `triggerStory()` when both `active`
+  // and `animate` transition together in the same render (e.g. IconsStage).
   useEffect(() => {
-    const prev = prevAnimateRef.current;
+    const prevAnimate = prevAnimateRef.current;
     prevAnimateRef.current = animate;
 
-    if (typeof animate === "number") {
-      if (animate > 0 && animate !== prev) {
-        if (!isControlledActive) setInternalActive(true);
-        triggerStory();
-      }
-      return;
-    }
+    const prevActive = prevActiveRef.current;
+    prevActiveRef.current = isControlledActive ? active : internalActive;
 
-    if (typeof animate === "boolean") {
-      if (animate && prev !== true) {
+    let shouldPlay = false;
+
+    if (typeof animate === "number") {
+      if (animate > 0 && animate !== prevAnimate) {
         if (!isControlledActive) setInternalActive(true);
-        triggerStory();
-      } else if (!animate && prev === true && !isControlledActive) {
+        shouldPlay = true;
+      }
+    } else if (typeof animate === "boolean") {
+      if (animate && prevAnimate !== true) {
+        if (!isControlledActive) setInternalActive(true);
+        shouldPlay = true;
+      } else if (!animate && prevAnimate === true && !isControlledActive) {
         stopTimer();
         setPlaying(false);
         setInternalActive(false);
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [animate, isControlledActive, reducedMotion, durationMs]);
 
-  // Respond to controlled `active` transitioning false -> true
-  useEffect(() => {
-    if (!isControlledActive) return;
-    const prev = prevActiveRef.current;
-    prevActiveRef.current = active;
-    if (active && !prev) {
+    if (isControlledActive) {
+      if (active && !prevActive) {
+        shouldPlay = true;
+      } else if (!active && prevActive) {
+        stopTimer();
+        setPlaying(false);
+        shouldPlay = false;
+      }
+    }
+
+    if (shouldPlay) {
       triggerStory();
-    } else if (!active && prev) {
-      stopTimer();
-      setPlaying(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, isControlledActive, reducedMotion, durationMs]);
+  }, [animate, active, isControlledActive, reducedMotion, durationMs]);
 
   const handleClick: React.MouseEventHandler<HTMLButtonElement> = (event) => {
     if (!isControlledActive) {
@@ -208,7 +227,7 @@ export function ChonkIcon({
       type={type}
       onClick={handleClick}
       aria-label={ariaLabel ?? defaultLabel}
-      aria-pressed={ariaPressed ?? (isControlledActive || animate === undefined ? resolvedActive : undefined)}
+      aria-pressed={ariaPressed ?? resolvedActive}
       data-chonk-icon={iconName}
       data-state={resolvedActive ? "active" : "rest"}
       data-playing={playing ? "true" : "false"}

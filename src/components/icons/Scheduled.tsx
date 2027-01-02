@@ -1,11 +1,10 @@
-import { useId } from "react";
-import { ChonkIcon, type ChonkIconProps } from "./ChonkIcon";
+import { ChonkIcon, useMaskId, type ChonkIconProps } from "./ChonkIcon";
 
 export const SCHEDULED_DEFAULT_COLOR = "#C94F38";
 export const SCHEDULED_DURATION_MS = 620;
 
 export function Scheduled(props: ChonkIconProps): React.JSX.Element {
-  const maskId = useId();
+  const maskId = useMaskId();
   return (
     <ChonkIcon
       {...props}

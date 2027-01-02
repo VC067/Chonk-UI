@@ -1,9 +1,11 @@
-import { ChonkIcon, type ChonkIconProps } from "./ChonkIcon";
+import { ChonkIcon, useMaskId, type ChonkIconProps } from "./ChonkIcon";
 
 export const COPIED_DEFAULT_COLOR = "#0D9488";
 export const COPIED_DURATION_MS = 580;
 
 export function Copied(props: ChonkIconProps): React.JSX.Element {
+  const backMaskId = useMaskId("back");
+  const frontMaskId = useMaskId("front");
   return (
     <ChonkIcon
       {...props}
@@ -12,30 +14,40 @@ export function Copied(props: ChonkIconProps): React.JSX.Element {
       defaultColor={COPIED_DEFAULT_COLOR}
       durationMs={COPIED_DURATION_MS}
     >
-      <g className="ci-part ci-sheet-back">
+      <defs>
+        <mask id={backMaskId}>
+          <rect x="0" y="0" width="48" height="48" fill="white" />
+          <g className="ci-part ci-sheet-front-cut">
+            <rect x="13" y="3.8" width="31" height="35" rx="8.8" fill="black" />
+          </g>
+        </mask>
+        <mask id={frontMaskId}>
+          <rect x="0" y="0" width="48" height="48" fill="white" />
+          <rect
+            className="ci-part ci-line ci-line--1"
+            x="21.5"
+            y="15"
+            width="14"
+            height="4.4"
+            rx="2.2"
+            fill="black"
+          />
+          <rect
+            className="ci-part ci-line ci-line--2"
+            x="21.5"
+            y="23"
+            width="9.5"
+            height="4.4"
+            rx="2.2"
+            fill="black"
+          />
+        </mask>
+      </defs>
+      <g className="ci-part ci-sheet-back" mask={`url(#${backMaskId})`}>
         <rect x="6" y="13" width="24" height="29" rx="6.5" fill="currentColor" opacity="0.46" />
       </g>
-      <g className="ci-part ci-sheet-front">
-        <rect x="14.5" y="5" width="28" height="32.5" rx="7.8" fill="var(--ci-inner)" opacity="0.96" />
+      <g className="ci-part ci-sheet-front" mask={`url(#${frontMaskId})`}>
         <rect x="16" y="6.5" width="25" height="29.5" rx="6.5" fill="currentColor" />
-        <rect
-          className="ci-part ci-line ci-line--1"
-          x="21.5"
-          y="15"
-          width="14"
-          height="4.4"
-          rx="2.2"
-          fill="var(--ci-inner)"
-        />
-        <rect
-          className="ci-part ci-line ci-line--2"
-          x="21.5"
-          y="23"
-          width="9.5"
-          height="4.4"
-          rx="2.2"
-          fill="var(--ci-inner)"
-        />
       </g>
     </ChonkIcon>
   );

@@ -1,11 +1,10 @@
-import { useId } from "react";
-import { ChonkIcon, type ChonkIconProps } from "./ChonkIcon";
+import { ChonkIcon, useMaskId, type ChonkIconProps } from "./ChonkIcon";
 
 export const VERIFIED_DEFAULT_COLOR = "#0B72C9";
 export const VERIFIED_DURATION_MS = 620;
 
 export function Verified(props: ChonkIconProps): React.JSX.Element {
-  const maskId = useId();
+  const maskId = useMaskId();
   return (
     <ChonkIcon
       {...props}

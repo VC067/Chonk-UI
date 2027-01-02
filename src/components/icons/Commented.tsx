@@ -1,11 +1,10 @@
-import { useId } from "react";
-import { ChonkIcon, type ChonkIconProps } from "./ChonkIcon";
+import { ChonkIcon, useMaskId, type ChonkIconProps } from "./ChonkIcon";
 
 export const COMMENTED_DEFAULT_COLOR = "#0F9D6B";
 export const COMMENTED_DURATION_MS = 620;
 
 export function Commented(props: ChonkIconProps): React.JSX.Element {
-  const maskId = useId();
+  const maskId = useMaskId();
   return (
     <ChonkIcon
       {...props}

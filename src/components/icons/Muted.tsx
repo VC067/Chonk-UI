@@ -1,11 +1,10 @@
-import { useId } from "react";
-import { ChonkIcon, type ChonkIconProps } from "./ChonkIcon";
+import { ChonkIcon, useMaskId, type ChonkIconProps } from "./ChonkIcon";
 
 export const MUTED_DEFAULT_COLOR = "#E05A2B";
 export const MUTED_DURATION_MS = 560;
 
 export function Muted(props: ChonkIconProps): React.JSX.Element {
-  const maskId = useId();
+  const maskId = useMaskId();
   return (
     <ChonkIcon
       {...props}
@@ -18,14 +17,14 @@ export function Muted(props: ChonkIconProps): React.JSX.Element {
         <mask id={maskId}>
           <rect x="0" y="0" width="48" height="48" fill="white" />
           <g className="ci-part ci-slash-cut">
-            <line
-              x1="7.5"
-              y1="7.5"
-              x2="40.5"
-              y2="40.5"
-              stroke="black"
-              strokeWidth="8.2"
-              strokeLinecap="round"
+            <rect
+              x="2"
+              y="19.6"
+              width="44"
+              height="8.8"
+              rx="4.4"
+              transform="rotate(42 24 24)"
+              fill="black"
             />
           </g>
         </mask>
@@ -53,14 +52,14 @@ export function Muted(props: ChonkIconProps): React.JSX.Element {
         </g>
       </g>
       <g className="ci-part ci-slash">
-        <line
-          x1="7.5"
-          y1="7.5"
-          x2="40.5"
-          y2="40.5"
-          stroke="currentColor"
-          strokeWidth="4.6"
-          strokeLinecap="round"
+        <rect
+          x="3.5"
+          y="21.2"
+          width="41"
+          height="5.6"
+          rx="2.8"
+          transform="rotate(42 24 24)"
+          fill="currentColor"
         />
       </g>
     </ChonkIcon>

@@ -256,7 +256,8 @@
   transform-origin: 18px 28px;
 }
 
-.chonk-icon--copied .ci-sheet-front {
+.chonk-icon--copied .ci-sheet-front,
+.chonk-icon--copied .ci-sheet-front-cut {
   transform-box: view-box;
   transform-origin: 28px 21px;
 }
@@ -270,7 +271,8 @@
     transform: translate(-1.2px, 1.2px) rotate(-3deg);
   }
 
-  .chonk-icon--copied:hover:not([data-playing="true"]) .ci-sheet-front {
+  .chonk-icon--copied:hover:not([data-playing="true"]) .ci-sheet-front,
+  .chonk-icon--copied:hover:not([data-playing="true"]) .ci-sheet-front-cut {
     transform: translate(1.2px, -1.2px) rotate(2.5deg);
   }
 }
@@ -279,18 +281,17 @@
   animation: ci-copied-back var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.chonk-icon--copied[data-playing="true"] .ci-sheet-front {
+.chonk-icon--copied[data-playing="true"] .ci-sheet-front,
+.chonk-icon--copied[data-playing="true"] .ci-sheet-front-cut {
   animation: ci-copied-front var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .chonk-icon--copied[data-playing="true"] .ci-line--1 {
-  animation: ci-copied-line var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: 55ms;
+  animation: ci-copied-line-1 var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .chonk-icon--copied[data-playing="true"] .ci-line--2 {
-  animation: ci-copied-line var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: 105ms;
+  animation: ci-copied-line-2 var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes ci-copied-back {
@@ -308,10 +309,17 @@
   100% { transform: translate(0, 0) scale(1, 1) rotate(0deg); }
 }
 
-@keyframes ci-copied-line {
-  0% { opacity: 1; transform: scaleX(1); }
-  22% { opacity: 0.32; transform: scaleX(0.32); }
-  56% { opacity: 1; transform: scaleX(1.08); }
+@keyframes ci-copied-line-1 {
+  0%, 9% { opacity: 1; transform: scaleX(1); }
+  29% { opacity: 0.32; transform: scaleX(0.32); }
+  62% { opacity: 1; transform: scaleX(1.08); }
+  100% { opacity: 1; transform: scaleX(1); }
+}
+
+@keyframes ci-copied-line-2 {
+  0%, 18% { opacity: 1; transform: scaleX(1); }
+  38% { opacity: 0.32; transform: scaleX(0.32); }
+  70% { opacity: 1; transform: scaleX(1.08); }
   100% { opacity: 1; transform: scaleX(1); }
 }
 
@@ -438,9 +446,17 @@
   transform: scale(0.15);
 }
 
+.chonk-icon--starred[data-state="active"] .ci-star {
+  transform: rotate(72deg);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .chonk-icon--starred:hover:not([data-playing="true"]) .ci-star {
     transform: scale(1.06) rotate(-7deg);
+  }
+
+  .chonk-icon--starred[data-state="active"]:hover:not([data-playing="true"]) .ci-star {
+    transform: scale(1.06) rotate(65deg);
   }
 }
 
@@ -449,18 +465,15 @@
 }
 
 .chonk-icon--starred[data-playing="true"] .ci-twinkle--1 {
-  animation: ci-twinkle var(--ci-duration) ease-out both;
-  animation-delay: 75ms;
+  animation: ci-twinkle-1 var(--ci-duration) ease-out both;
 }
 
 .chonk-icon--starred[data-playing="true"] .ci-twinkle--2 {
-  animation: ci-twinkle var(--ci-duration) ease-out both;
-  animation-delay: 130ms;
+  animation: ci-twinkle-2 var(--ci-duration) ease-out both;
 }
 
 .chonk-icon--starred[data-playing="true"] .ci-twinkle--3 {
-  animation: ci-twinkle var(--ci-duration) ease-out both;
-  animation-delay: 175ms;
+  animation: ci-twinkle-3 var(--ci-duration) ease-out both;
 }
 
 @keyframes ci-star-spin {
@@ -472,10 +485,24 @@
   100% { transform: translateY(0) scale(1, 1) rotate(72deg); }
 }
 
-@keyframes ci-twinkle {
-  0%, 14% { opacity: 0; transform: scale(0.15) rotate(0deg); }
-  40% { opacity: 1; transform: scale(1.28) rotate(45deg); }
+@keyframes ci-twinkle-1 {
+  0%, 16% { opacity: 0; transform: scale(0.15) rotate(0deg); }
+  42% { opacity: 1; transform: scale(1.28) rotate(45deg); }
   74% { opacity: 0.72; transform: scale(0.88) rotate(90deg); }
+  100% { opacity: 0; transform: scale(0.1) rotate(120deg); }
+}
+
+@keyframes ci-twinkle-2 {
+  0%, 24% { opacity: 0; transform: scale(0.15) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.24) rotate(45deg); }
+  80% { opacity: 0.68; transform: scale(0.84) rotate(90deg); }
+  100% { opacity: 0; transform: scale(0.1) rotate(120deg); }
+}
+
+@keyframes ci-twinkle-3 {
+  0%, 32% { opacity: 0; transform: scale(0.15) rotate(0deg); }
+  58% { opacity: 1; transform: scale(1.2) rotate(45deg); }
+  84% { opacity: 0.64; transform: scale(0.8) rotate(90deg); }
   100% { opacity: 0; transform: scale(0.1) rotate(120deg); }
 }
 
@@ -582,8 +609,7 @@
 }
 
 .chonk-icon--muted[data-playing="true"] .ci-wave--2 {
-  animation: ci-mute-wave var(--ci-duration) ease-out both;
-  animation-delay: 40ms;
+  animation: ci-mute-wave-2 var(--ci-duration) ease-out both;
 }
 
 .chonk-icon--muted[data-playing="true"] .ci-slash,
@@ -603,6 +629,12 @@
   0% { opacity: 1; transform: translateX(0) scale(1); }
   26% { opacity: 0.9; transform: translateX(1.5px) scale(1.08); }
   58%, 100% { opacity: 0; transform: translateX(6px) scale(0.45); }
+}
+
+@keyframes ci-mute-wave-2 {
+  0%, 8% { opacity: 1; transform: translateX(0) scale(1); }
+  34% { opacity: 0.88; transform: translateX(1.5px) scale(1.08); }
+  66%, 100% { opacity: 0; transform: translateX(6px) scale(0.45); }
 }
 
 @keyframes ci-mute-slash {

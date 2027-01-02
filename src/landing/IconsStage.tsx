@@ -59,8 +59,7 @@ function IconTile({ entry, active, playCount, onPlay }: IconTileProps): React.JS
         <button
           type="button"
           onClick={handleCopy}
-          aria-label={`Copy ${entry.label} code snippet`}
-          aria-live="polite"
+          aria-label={copied ? `Copied ${entry.label} code snippet` : `Copy ${entry.label} code snippet`}
           className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#FFFCF7] px-2 text-[11px] font-medium text-[#2A1B24] shadow-[0_1px_2px_rgba(42,27,36,0.08)] transition hover:bg-white active:scale-95 sm:px-2.5 sm:text-[11.5px]"
         >
           {copied ? (
@@ -75,6 +74,9 @@ function IconTile({ entry, active, playCount, onPlay }: IconTileProps): React.JS
             </>
           )}
         </button>
+        <span className="sr-only" aria-live="polite">
+          {copied ? `${entry.label} code copied to clipboard` : ""}
+        </span>
       </div>
     </div>
   );
@@ -132,6 +134,7 @@ export function IconsStage(): React.JSX.Element {
   const handleReset = () => {
     clearStagger();
     setActiveMap({});
+    setPlayCounts({});
     track("component_interact", { component: "chonk_icons", action: "reset" });
   };
 
