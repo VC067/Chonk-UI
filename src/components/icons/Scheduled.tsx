@@ -20,9 +20,7 @@ export function Scheduled(props: ChonkIconProps): React.JSX.Element {
           <rect x="6" y="18" width="36" height="3.4" fill="black" />
           <circle cx="15.5" cy="31" r="2.7" fill="black" />
           <circle cx="24" cy="31" r="2.7" fill="black" />
-          <g className="ci-part ci-cal-dot-hole">
-            <circle cx="32.5" cy="31" r="4.6" fill="black" />
-          </g>
+          <circle cx="32.5" cy="31" r="4.8" fill="black" />
         </mask>
       </defs>
       <g className="ci-part ci-cal-tabs">

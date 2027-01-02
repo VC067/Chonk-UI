@@ -45,8 +45,8 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  transform-box: fill-box;
-  transform-origin: center;
+  transform-box: view-box;
+  transform-origin: 24px 24px;
   transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -54,7 +54,14 @@
 .ci-part {
   transform-box: fill-box;
   transform-origin: center;
-  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 160ms ease;
+  transition:
+    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 160ms ease;
+}
+
+/* Keep keyframe playback free of competing transitions */
+.chonk-icon[data-playing="true"] .ci-part {
+  transition: none;
 }
 
 /* ==========================================================================
@@ -62,7 +69,8 @@
    ========================================================================== */
 
 .chonk-icon--liked .ci-heart {
-  transform-origin: 50% 82%;
+  transform-box: view-box;
+  transform-origin: 24px 36px;
 }
 
 .chonk-icon--liked .ci-spark {
@@ -70,8 +78,10 @@
   transform: scale(0.2);
 }
 
-.chonk-icon--liked:hover:not([data-playing="true"]) .ci-heart {
-  transform: translateY(-1px) scale(1.06, 1.04) rotate(-4deg);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--liked:hover:not([data-playing="true"]) .ci-heart {
+    transform: translateY(-1px) scale(1.06, 1.04) rotate(-4deg);
+  }
 }
 
 .chonk-icon--liked[data-playing="true"] .ci-heart {
@@ -92,52 +102,40 @@
 }
 
 @keyframes ci-liked-heart {
-  0% {
-    transform: translateY(0) scale(1, 1) rotate(0deg);
-  }
-  16% {
-    transform: translateY(2px) scale(1.18, 0.78) rotate(0deg);
-  }
-  38% {
-    transform: translateY(-6px) scale(0.86, 1.18) rotate(-8deg);
-  }
-  58% {
-    transform: translateY(0.5px) scale(1.16, 0.88) rotate(5deg);
-  }
-  78% {
-    transform: translateY(-1.5px) scale(0.96, 1.05) rotate(-2deg);
-  }
-  100% {
-    transform: translateY(0) scale(1, 1) rotate(0deg);
-  }
+  0% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+  16% { transform: translateY(2px) scale(1.16, 0.8) rotate(0deg); }
+  38% { transform: translateY(-5.5px) scale(0.88, 1.15) rotate(-8deg); }
+  58% { transform: translateY(0.5px) scale(1.14, 0.89) rotate(5deg); }
+  78% { transform: translateY(-1.5px) scale(0.96, 1.05) rotate(-2deg); }
+  100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
 }
 
 @keyframes ci-spark-tl {
-  0%, 18% { opacity: 0; transform: translate(4px, 4px) scale(0.2); }
-  38% { opacity: 1; transform: translate(-2px, -3px) scale(1.1); }
-  72% { opacity: 0.7; transform: translate(-5px, -5px) scale(0.8); }
-  100% { opacity: 0; transform: translate(-7px, -7px) scale(0.1); }
+  0%, 16% { opacity: 0; transform: translate(4px, 4px) scale(0.2); }
+  38% { opacity: 1; transform: translate(-2.5px, -3.5px) scale(1.15); }
+  72% { opacity: 0.72; transform: translate(-5.5px, -5.5px) scale(0.82); }
+  100% { opacity: 0; transform: translate(-7.5px, -7.5px) scale(0.1); }
 }
 
 @keyframes ci-spark-tr {
-  0%, 20% { opacity: 0; transform: translate(-4px, 4px) scale(0.2); }
-  40% { opacity: 1; transform: translate(2px, -3px) scale(1.05); }
-  74% { opacity: 0.7; transform: translate(5px, -5px) scale(0.8); }
-  100% { opacity: 0; transform: translate(7px, -7px) scale(0.1); }
+  0%, 18% { opacity: 0; transform: translate(-4px, 4px) scale(0.2); }
+  40% { opacity: 1; transform: translate(2.5px, -3.5px) scale(1.1); }
+  74% { opacity: 0.72; transform: translate(5.5px, -5.5px) scale(0.82); }
+  100% { opacity: 0; transform: translate(7.5px, -7.5px) scale(0.1); }
 }
 
 @keyframes ci-spark-bl {
-  0%, 22% { opacity: 0; transform: translate(4px, -2px) scale(0.2); }
-  42% { opacity: 0.95; transform: translate(-3px, 1px) scale(0.95); }
-  76% { opacity: 0.55; transform: translate(-6px, 2px) scale(0.7); }
-  100% { opacity: 0; transform: translate(-7px, 3px) scale(0.1); }
+  0%, 20% { opacity: 0; transform: translate(4px, -2px) scale(0.2); }
+  42% { opacity: 0.95; transform: translate(-3.5px, 1px) scale(1); }
+  76% { opacity: 0.55; transform: translate(-6.5px, 2px) scale(0.72); }
+  100% { opacity: 0; transform: translate(-7.5px, 3px) scale(0.1); }
 }
 
 @keyframes ci-spark-br {
-  0%, 22% { opacity: 0; transform: translate(-4px, -2px) scale(0.2); }
-  42% { opacity: 0.95; transform: translate(3px, 1px) scale(0.95); }
-  76% { opacity: 0.55; transform: translate(6px, 2px) scale(0.7); }
-  100% { opacity: 0; transform: translate(7px, 3px) scale(0.1); }
+  0%, 20% { opacity: 0; transform: translate(-4px, -2px) scale(0.2); }
+  42% { opacity: 0.95; transform: translate(3.5px, 1px) scale(1); }
+  76% { opacity: 0.55; transform: translate(6.5px, 2px) scale(0.72); }
+  100% { opacity: 0; transform: translate(7.5px, 3px) scale(0.1); }
 }
 
 /* ==========================================================================
@@ -145,10 +143,13 @@
    ========================================================================== */
 
 .chonk-icon--saved .ci-ribbon {
-  transform-origin: 50% 14%;
+  transform-box: view-box;
+  transform-origin: 24px 8px;
 }
 
 .chonk-icon--saved .ci-pip {
+  transform-box: view-box;
+  transform-origin: 24px 19px;
   opacity: 0.45;
   transform: scale(0.85);
 }
@@ -158,8 +159,10 @@
   transform: scale(1);
 }
 
-.chonk-icon--saved:hover:not([data-playing="true"]) .ci-ribbon {
-  transform: translateY(1.8px) scale(1.02, 1.04);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--saved:hover:not([data-playing="true"]) .ci-ribbon {
+    transform: translateY(1.8px) scale(1.02, 1.04);
+  }
 }
 
 .chonk-icon--saved[data-playing="true"] .ci-ribbon {
@@ -173,17 +176,17 @@
 @keyframes ci-saved-ribbon {
   0% { transform: translateY(0) scale(1, 1); }
   20% { transform: translateY(-4.5px) scale(0.91, 1.1); }
-  48% { transform: translateY(4px) scale(1.13, 0.82); }
-  72% { transform: translateY(-1.8px) scale(0.96, 1.06); }
-  88% { transform: translateY(0.8px) scale(1.03, 0.97); }
+  48% { transform: translateY(3.8px) scale(1.13, 0.84); }
+  72% { transform: translateY(-1.6px) scale(0.96, 1.06); }
+  88% { transform: translateY(0.6px) scale(1.02, 0.98); }
   100% { transform: translateY(0) scale(1, 1); }
 }
 
 @keyframes ci-saved-pip {
-  0% { opacity: 0.3; transform: translateY(0) scale(0.6); }
-  24% { opacity: 0.1; transform: translateY(-3px) scale(0.4); }
-  54% { opacity: 1; transform: translateY(2px) scale(1.35); }
-  78% { opacity: 1; transform: translateY(-1px) scale(0.9); }
+  0% { opacity: 0.35; transform: translateY(0) scale(0.65); }
+  24% { opacity: 0.15; transform: translateY(-2.5px) scale(0.42); }
+  54% { opacity: 1; transform: translateY(1.5px) scale(1.32); }
+  78% { opacity: 1; transform: translateY(-0.8px) scale(0.92); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
@@ -192,7 +195,8 @@
    ========================================================================== */
 
 .chonk-icon--sent .ci-plane {
-  transform-origin: 50% 50%;
+  transform-box: view-box;
+  transform-origin: 24px 24px;
 }
 
 .chonk-icon--sent .ci-puff {
@@ -200,8 +204,10 @@
   transform: scale(0.2);
 }
 
-.chonk-icon--sent:hover:not([data-playing="true"]) .ci-plane {
-  transform: translate(1.8px, -1.8px) rotate(-3deg);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--sent:hover:not([data-playing="true"]) .ci-plane {
+    transform: translate(1.8px, -1.8px) rotate(-3deg);
+  }
 }
 
 .chonk-icon--sent[data-playing="true"] .ci-plane {
@@ -218,24 +224,25 @@
 
 @keyframes ci-sent-plane {
   0% { opacity: 1; transform: translate(0, 0) scale(1, 1) rotate(0deg); }
-  20% { opacity: 1; transform: translate(-4px, 3.5px) scale(0.92, 1.07) rotate(6deg); }
-  46% { opacity: 0; transform: translate(12px, -11px) scale(1.1, 0.88) rotate(-8deg); }
-  47% { opacity: 0; transform: translate(-11px, 10px) scale(0.84, 0.84) rotate(4deg); }
-  76% { opacity: 1; transform: translate(1px, -1px) scale(1.07, 0.94) rotate(-3deg); }
-  90% { opacity: 1; transform: translate(-0.4px, 0.4px) scale(0.98, 1.02) rotate(1deg); }
+  18% { opacity: 1; transform: translate(-4px, 3.5px) scale(0.92, 1.07) rotate(6deg); }
+  40% { opacity: 0.9; transform: translate(12px, -11px) scale(1.1, 0.88) rotate(-8deg); }
+  44% { opacity: 0; transform: translate(15px, -13px) scale(0.9, 0.8) rotate(-10deg); }
+  46% { opacity: 0; transform: translate(-12px, 11px) scale(0.84, 0.84) rotate(5deg); }
+  74% { opacity: 1; transform: translate(1.4px, -1.2px) scale(1.07, 0.94) rotate(-3deg); }
+  88% { opacity: 1; transform: translate(-0.4px, 0.4px) scale(0.98, 1.02) rotate(1deg); }
   100% { opacity: 1; transform: translate(0, 0) scale(1, 1) rotate(0deg); }
 }
 
 @keyframes ci-sent-puff1 {
-  0%, 18% { opacity: 0; transform: translate(2px, -2px) scale(0.3); }
-  36% { opacity: 0.95; transform: translate(-2px, 2px) scale(1.15); }
-  66% { opacity: 0; transform: translate(-7px, 7px) scale(0.2); }
-  100% { opacity: 0; transform: translate(-7px, 7px) scale(0.2); }
+  0%, 16% { opacity: 0; transform: translate(3px, -3px) scale(0.35); }
+  34% { opacity: 0.95; transform: translate(-1.5px, 1.5px) scale(1.28); }
+  66% { opacity: 0; transform: translate(-7px, 7px) scale(0.25); }
+  100% { opacity: 0; transform: translate(-7px, 7px) scale(0.25); }
 }
 
 @keyframes ci-sent-puff2 {
-  0%, 24% { opacity: 0; transform: translate(3px, -3px) scale(0.2); }
-  44% { opacity: 0.85; transform: translate(-1px, 1px) scale(0.95); }
+  0%, 22% { opacity: 0; transform: translate(4px, -4px) scale(0.25); }
+  42% { opacity: 0.88; transform: translate(-1px, 1px) scale(1.12); }
   72% { opacity: 0; transform: translate(-5px, 5px) scale(0.2); }
   100% { opacity: 0; transform: translate(-5px, 5px) scale(0.2); }
 }
@@ -245,23 +252,27 @@
    ========================================================================== */
 
 .chonk-icon--copied .ci-sheet-back {
-  transform-origin: 40% 60%;
+  transform-box: view-box;
+  transform-origin: 18px 28px;
 }
 
 .chonk-icon--copied .ci-sheet-front {
-  transform-origin: 55% 55%;
+  transform-box: view-box;
+  transform-origin: 28px 21px;
 }
 
 .chonk-icon--copied .ci-line {
   transform-origin: left center;
 }
 
-.chonk-icon--copied:hover:not([data-playing="true"]) .ci-sheet-back {
-  transform: translate(-1.2px, 1.2px) rotate(-3deg);
-}
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--copied:hover:not([data-playing="true"]) .ci-sheet-back {
+    transform: translate(-1.2px, 1.2px) rotate(-3deg);
+  }
 
-.chonk-icon--copied:hover:not([data-playing="true"]) .ci-sheet-front {
-  transform: translate(1.2px, -1.2px) rotate(2.5deg);
+  .chonk-icon--copied:hover:not([data-playing="true"]) .ci-sheet-front {
+    transform: translate(1.2px, -1.2px) rotate(2.5deg);
+  }
 }
 
 .chonk-icon--copied[data-playing="true"] .ci-sheet-back {
@@ -274,33 +285,33 @@
 
 .chonk-icon--copied[data-playing="true"] .ci-line--1 {
   animation: ci-copied-line var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: 60ms;
+  animation-delay: 55ms;
 }
 
 .chonk-icon--copied[data-playing="true"] .ci-line--2 {
   animation: ci-copied-line var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: 110ms;
+  animation-delay: 105ms;
 }
 
 @keyframes ci-copied-back {
   0% { transform: translate(0, 0) scale(1, 1) rotate(0deg); }
-  22% { transform: translate(-2.5px, 2px) scale(0.95, 1.04) rotate(-5deg); }
+  22% { transform: translate(-2.6px, 2px) scale(0.95, 1.04) rotate(-5deg); }
   58% { transform: translate(1px, -0.5px) scale(1.04, 0.96) rotate(1.5deg); }
   100% { transform: translate(0, 0) scale(1, 1) rotate(0deg); }
 }
 
 @keyframes ci-copied-front {
   0% { transform: translate(0, 0) scale(1, 1) rotate(0deg); }
-  24% { transform: translate(4.5px, -4.5px) scale(1.05, 0.96) rotate(7deg); }
-  54% { transform: translate(-0.8px, 1px) scale(1.1, 0.9) rotate(-2deg); }
-  76% { transform: translate(0.4px, -0.4px) scale(0.97, 1.03) rotate(1deg); }
+  24% { transform: translate(4.5px, -4px) scale(1.05, 0.96) rotate(6.5deg); }
+  54% { transform: translate(-0.8px, 1px) scale(1.09, 0.91) rotate(-2deg); }
+  76% { transform: translate(0.4px, -0.4px) scale(0.98, 1.02) rotate(1deg); }
   100% { transform: translate(0, 0) scale(1, 1) rotate(0deg); }
 }
 
 @keyframes ci-copied-line {
   0% { opacity: 1; transform: scaleX(1); }
-  20% { opacity: 0.3; transform: scaleX(0.3); }
-  54% { opacity: 1; transform: scaleX(1.08); }
+  22% { opacity: 0.32; transform: scaleX(0.32); }
+  56% { opacity: 1; transform: scaleX(1.08); }
   100% { opacity: 1; transform: scaleX(1); }
 }
 
@@ -309,20 +320,26 @@
    ========================================================================== */
 
 .chonk-icon--deleted .ci-bin {
-  transform-origin: 50% 88%;
+  transform-box: view-box;
+  transform-origin: 24px 42px;
 }
 
 .chonk-icon--deleted .ci-lid {
-  transform-origin: 18% 82%;
+  transform-box: view-box;
+  transform-origin: 9.5px 16px;
 }
 
 .chonk-icon--deleted .ci-scrap {
+  transform-box: view-box;
+  transform-origin: 24px 17px;
   opacity: 0;
   transform: translateY(-6px) scale(0.4);
 }
 
-.chonk-icon--deleted:hover:not([data-playing="true"]) .ci-lid {
-  transform: translateY(-0.5px) rotate(-13deg);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--deleted:hover:not([data-playing="true"]) .ci-lid {
+    transform: rotate(-12deg);
+  }
 }
 
 .chonk-icon--deleted[data-playing="true"] .ci-bin {
@@ -339,26 +356,26 @@
 
 @keyframes ci-deleted-lid {
   0% { transform: translateY(0) rotate(0deg); }
-  24% { transform: translateY(-1.5px) rotate(-46deg); }
-  46% { transform: translateY(-1.5px) rotate(-52deg); }
-  66% { transform: translateY(0.5px) rotate(6deg); }
-  82% { transform: translateY(-0.5px) rotate(-3deg); }
+  24% { transform: translateY(-0.5px) rotate(-42deg); }
+  46% { transform: translateY(-0.5px) rotate(-48deg); }
+  66% { transform: translateY(0.5px) rotate(5deg); }
+  82% { transform: translateY(-0.4px) rotate(-2.5deg); }
   100% { transform: translateY(0) rotate(0deg); }
 }
 
 @keyframes ci-deleted-bin {
   0% { transform: scale(1, 1); }
-  18% { transform: scale(1.08, 0.91); }
+  18% { transform: scale(1.07, 0.92); }
   42% { transform: scale(0.95, 1.05); }
-  68% { transform: scale(1.15, 0.84); }
-  84% { transform: scale(0.96, 1.05); }
+  68% { transform: scale(1.13, 0.86); }
+  84% { transform: scale(0.97, 1.04); }
   100% { transform: scale(1, 1); }
 }
 
 @keyframes ci-deleted-scrap {
-  0%, 10% { opacity: 0; transform: translate(2px, -6px) scale(0.3) rotate(0deg); }
-  26% { opacity: 1; transform: translate(1px, -11px) scale(1.05) rotate(25deg); }
-  52% { opacity: 1; transform: translate(0, 2px) scale(0.85) rotate(85deg); }
+  0%, 10% { opacity: 0; transform: translate(2px, -4px) scale(0.3) rotate(0deg); }
+  26% { opacity: 1; transform: translate(1px, -9px) scale(1.05) rotate(22deg); }
+  52% { opacity: 1; transform: translate(0, 2px) scale(0.85) rotate(80deg); }
   58%, 100% { opacity: 0; transform: translate(0, 5px) scale(0.2) rotate(110deg); }
 }
 
@@ -367,15 +384,19 @@
    ========================================================================== */
 
 .chonk-icon--downloaded .ci-arrow {
-  transform-origin: 50% 80%;
+  transform-box: view-box;
+  transform-origin: 24px 28px;
 }
 
 .chonk-icon--downloaded .ci-tray {
-  transform-origin: 50% 85%;
+  transform-box: view-box;
+  transform-origin: 24px 40px;
 }
 
-.chonk-icon--downloaded:hover:not([data-playing="true"]) .ci-arrow {
-  transform: translateY(2px);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--downloaded:hover:not([data-playing="true"]) .ci-arrow {
+    transform: translateY(2px);
+  }
 }
 
 .chonk-icon--downloaded[data-playing="true"] .ci-arrow {
@@ -389,7 +410,7 @@
 @keyframes ci-dl-arrow {
   0% { transform: translateY(0) scale(1, 1); }
   20% { transform: translateY(-5.5px) scale(0.92, 1.1); }
-  46% { transform: translateY(4px) scale(0.88, 1.16); }
+  46% { transform: translateY(5px) scale(0.89, 1.14); }
   66% { transform: translateY(-2.4px) scale(1.08, 0.92); }
   84% { transform: translateY(0.8px) scale(0.97, 1.03); }
   100% { transform: translateY(0) scale(1, 1); }
@@ -397,8 +418,8 @@
 
 @keyframes ci-dl-tray {
   0%, 34% { transform: translateY(0) scale(1, 1); }
-  50% { transform: translateY(2px) scale(1.15, 0.78); }
-  72% { transform: translateY(-1px) scale(0.95, 1.07); }
+  50% { transform: translateY(2.2px) scale(1.16, 0.76); }
+  72% { transform: translateY(-1.2px) scale(0.95, 1.07); }
   88% { transform: translateY(0.4px) scale(1.03, 0.97); }
   100% { transform: translateY(0) scale(1, 1); }
 }
@@ -408,7 +429,8 @@
    ========================================================================== */
 
 .chonk-icon--starred .ci-star {
-  transform-origin: 50% 52%;
+  transform-box: view-box;
+  transform-origin: 24px 24.5px;
 }
 
 .chonk-icon--starred .ci-twinkle {
@@ -416,8 +438,10 @@
   transform: scale(0.15);
 }
 
-.chonk-icon--starred:hover:not([data-playing="true"]) .ci-star {
-  transform: scale(1.06) rotate(-7deg);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--starred:hover:not([data-playing="true"]) .ci-star {
+    transform: scale(1.06) rotate(-7deg);
+  }
 }
 
 .chonk-icon--starred[data-playing="true"] .ci-star {
@@ -426,58 +450,62 @@
 
 .chonk-icon--starred[data-playing="true"] .ci-twinkle--1 {
   animation: ci-twinkle var(--ci-duration) ease-out both;
-  animation-delay: 80ms;
+  animation-delay: 75ms;
 }
 
 .chonk-icon--starred[data-playing="true"] .ci-twinkle--2 {
   animation: ci-twinkle var(--ci-duration) ease-out both;
-  animation-delay: 140ms;
+  animation-delay: 130ms;
 }
 
 .chonk-icon--starred[data-playing="true"] .ci-twinkle--3 {
   animation: ci-twinkle var(--ci-duration) ease-out both;
-  animation-delay: 190ms;
+  animation-delay: 175ms;
 }
 
 @keyframes ci-star-spin {
   0% { transform: translateY(0) scale(1, 1) rotate(0deg); }
-  18% { transform: translateY(1.5px) scale(1.15, 0.82) rotate(-18deg); }
-  48% { transform: translateY(-5px) scale(0.93, 1.1) rotate(58deg); }
-  70% { transform: translateY(0.5px) scale(1.1, 0.91) rotate(78deg); }
-  86% { transform: translateY(-1px) scale(0.97, 1.03) rotate(70deg); }
+  18% { transform: translateY(1.2px) scale(1.09, 0.89) rotate(-16deg); }
+  48% { transform: translateY(-4.8px) scale(0.95, 1.08) rotate(56deg); }
+  70% { transform: translateY(0.5px) scale(1.08, 0.93) rotate(78deg); }
+  86% { transform: translateY(-0.8px) scale(0.98, 1.02) rotate(70deg); }
   100% { transform: translateY(0) scale(1, 1) rotate(72deg); }
 }
 
 @keyframes ci-twinkle {
   0%, 14% { opacity: 0; transform: scale(0.15) rotate(0deg); }
-  38% { opacity: 1; transform: scale(1.2) rotate(45deg); }
-  72% { opacity: 0.7; transform: scale(0.85) rotate(90deg); }
+  40% { opacity: 1; transform: scale(1.28) rotate(45deg); }
+  74% { opacity: 0.72; transform: scale(0.88) rotate(90deg); }
   100% { opacity: 0; transform: scale(0.1) rotate(120deg); }
 }
 
 /* ==========================================================================
-   8. Locked — Shackle Drop & Clunk (580ms)
+   8. Locked — Shackle Swing & Slam (580ms)
    ========================================================================== */
 
 .chonk-icon--locked .ci-shackle {
-  transform-origin: 72% 88%;
-  transform: translateY(-4px);
+  transform-box: view-box;
+  transform-origin: 33.5px 23px;
+  transform: translateY(-2.5px) rotate(22deg);
 }
 
 .chonk-icon--locked[data-state="active"] .ci-shackle {
-  transform: translateY(0);
+  transform: translateY(0) rotate(0deg);
 }
 
 .chonk-icon--locked .ci-lock-body {
-  transform-origin: 50% 85%;
+  transform-box: view-box;
+  transform-origin: 24px 39px;
 }
 
-.chonk-icon--locked:hover:not([data-playing="true"]) .ci-shackle {
-  transform: translateY(-5.5px);
-}
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--locked:hover:not([data-playing="true"]) .ci-shackle {
+    transform: translateY(-3.5px) rotate(28deg);
+  }
 
-.chonk-icon--locked[data-state="active"]:hover:not([data-playing="true"]) .ci-shackle {
-  transform: translateY(-1.5px);
+  .chonk-icon--locked[data-state="active"]:hover:not([data-playing="true"]) .ci-shackle {
+    transform: translateY(-1.5px) rotate(0deg);
+  }
 }
 
 .chonk-icon--locked[data-playing="true"] .ci-shackle {
@@ -489,60 +517,60 @@
 }
 
 @keyframes ci-lock-shackle {
-  0% { transform: translateY(-3.5px) rotate(-10deg); }
-  22% { transform: translateY(-6.5px) rotate(-12deg); }
-  46% { transform: translateY(1.2px) rotate(0deg); }
-  66% { transform: translateY(-0.6px) rotate(0deg); }
+  0% { transform: translateY(-2.5px) rotate(22deg); }
+  20% { transform: translateY(-4px) rotate(30deg); }
+  46% { transform: translateY(1.2px) rotate(-2deg); }
+  66% { transform: translateY(-0.5px) rotate(1deg); }
   100% { transform: translateY(0) rotate(0deg); }
 }
 
 @keyframes ci-lock-body {
   0%, 34% { transform: translateY(0) scale(1, 1) rotate(0deg); }
-  48% { transform: translateY(2px) scale(1.15, 0.83) rotate(0deg); }
+  48% { transform: translateY(2px) scale(1.14, 0.84) rotate(0deg); }
   64% { transform: translateY(-0.8px) scale(0.95, 1.06) rotate(-5deg); }
   80% { transform: translateY(0) scale(1.03, 0.97) rotate(3.5deg); }
   100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
 }
 
 /* ==========================================================================
-   9. Muted — Shush & Slash (560ms)
+   9. Muted — Shush & Diagonal Slash (560ms)
    ========================================================================== */
 
 .chonk-icon--muted .ci-speaker {
-  transform-origin: 45% 50%;
+  transform-box: view-box;
+  transform-origin: 18px 24px;
 }
 
 .chonk-icon--muted .ci-wave {
+  transform-box: view-box;
+  transform-origin: 30px 24px;
   opacity: 1;
   transform: translateX(0) scale(1);
 }
 
 .chonk-icon--muted[data-state="active"] .ci-wave {
   opacity: 0;
-  transform: translateX(4px) scale(0.6);
+  transform: translateX(5px) scale(0.55);
 }
 
-.chonk-icon--muted .ci-slash {
+.chonk-icon--muted .ci-slash,
+.chonk-icon--muted .ci-slash-cut {
+  transform-box: view-box;
+  transform-origin: 24px 24px;
   opacity: 0;
-  transform-origin: 50% 50%;
-  transform: scale(0.2) rotate(-8deg);
+  transform: scale(0.15);
 }
 
-.chonk-icon--muted[data-state="active"] .ci-speaker {
-  transform: translateX(4.5px);
-}
-
-.chonk-icon--muted[data-state="active"] .ci-slash {
+.chonk-icon--muted[data-state="active"] .ci-slash,
+.chonk-icon--muted[data-state="active"] .ci-slash-cut {
   opacity: 1;
-  transform: translateX(4.5px) scale(1) rotate(0deg);
+  transform: scale(1);
 }
 
-.chonk-icon--muted:hover:not([data-playing="true"]) .ci-speaker {
-  transform: translateX(-1.2px) rotate(-3deg);
-}
-
-.chonk-icon--muted[data-state="active"]:hover:not([data-playing="true"]) .ci-speaker {
-  transform: translateX(3.3px) rotate(-3deg);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--muted:hover:not([data-playing="true"]) .ci-speaker {
+    transform: translateX(-1px) rotate(-3deg);
+  }
 }
 
 .chonk-icon--muted[data-playing="true"] .ci-speaker {
@@ -558,29 +586,30 @@
   animation-delay: 40ms;
 }
 
-.chonk-icon--muted[data-playing="true"] .ci-slash {
+.chonk-icon--muted[data-playing="true"] .ci-slash,
+.chonk-icon--muted[data-playing="true"] .ci-slash-cut {
   animation: ci-mute-slash var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes ci-mute-speaker {
   0% { transform: translateX(0) scale(1, 1) rotate(0deg); }
-  20% { transform: translateX(1px) scale(1.07, 0.94) rotate(2deg); }
-  48% { transform: translateX(1.5px) scale(0.91, 1.09) rotate(-5deg); }
-  74% { transform: translateX(5.2px) scale(1.05, 0.96) rotate(2deg); }
-  100% { transform: translateX(4.5px) scale(1, 1) rotate(0deg); }
+  20% { transform: translateX(-1px) scale(1.06, 0.94) rotate(2deg); }
+  46% { transform: translateX(1.2px) scale(0.93, 1.08) rotate(-5deg); }
+  72% { transform: translateX(-0.8px) scale(1.04, 0.96) rotate(2.5deg); }
+  100% { transform: translateX(0) scale(1, 1) rotate(0deg); }
 }
 
 @keyframes ci-mute-wave {
   0% { opacity: 1; transform: translateX(0) scale(1); }
-  28% { opacity: 0.9; transform: translateX(1px) scale(1.08); }
+  26% { opacity: 0.9; transform: translateX(1.5px) scale(1.08); }
   58%, 100% { opacity: 0; transform: translateX(6px) scale(0.45); }
 }
 
 @keyframes ci-mute-slash {
-  0%, 16% { opacity: 0; transform: translate(0.5px, -4px) scale(0.25); }
-  46% { opacity: 1; transform: translate(5.2px, 0.8px) scale(1.14); }
-  72% { opacity: 1; transform: translate(4.1px, -0.4px) scale(0.96); }
-  100% { opacity: 1; transform: translate(4.5px, 0) scale(1); }
+  0%, 14% { opacity: 0; transform: translate(-3px, -3px) scale(0.2); }
+  46% { opacity: 1; transform: translate(0.6px, 0.6px) scale(1.08); }
+  72% { opacity: 1; transform: translate(-0.3px, -0.3px) scale(0.97); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1); }
 }
 
 /* ==========================================================================
@@ -588,11 +617,14 @@
    ========================================================================== */
 
 .chonk-icon--refreshed .ci-loop {
-  transform-origin: 50% 50%;
+  transform-box: view-box;
+  transform-origin: 24px 24px;
 }
 
-.chonk-icon--refreshed:hover:not([data-playing="true"]) .ci-loop {
-  transform: rotate(28deg) scale(1.04);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--refreshed:hover:not([data-playing="true"]) .ci-loop {
+    transform: rotate(28deg) scale(1.04);
+  }
 }
 
 .chonk-icon--refreshed[data-playing="true"] .ci-loop {
@@ -612,19 +644,23 @@
    ========================================================================== */
 
 .chonk-icon--checked .ci-badge {
-  transform-origin: 50% 80%;
+  transform-box: view-box;
+  transform-origin: 24px 36px;
 }
 
 .chonk-icon--checked .ci-check {
-  transform-origin: 42% 66%;
+  transform-box: view-box;
+  transform-origin: 22px 28px;
 }
 
-.chonk-icon--checked:hover:not([data-playing="true"]) .ci-badge {
-  transform: scale(1.05) rotate(-4deg);
-}
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--checked:hover:not([data-playing="true"]) .ci-badge {
+    transform: scale(1.05) rotate(-4deg);
+  }
 
-.chonk-icon--checked:hover:not([data-playing="true"]) .ci-check {
-  transform: translateY(-0.8px) scale(1.05);
+  .chonk-icon--checked:hover:not([data-playing="true"]) .ci-check {
+    transform: translateY(-0.8px) scale(1.05);
+  }
 }
 
 .chonk-icon--checked[data-playing="true"] .ci-badge {
@@ -637,16 +673,16 @@
 
 @keyframes ci-checked-badge {
   0% { transform: translateY(0) scale(1, 1) rotate(0deg); }
-  18% { transform: translateY(2.5px) scale(1.18, 0.8) rotate(0deg); }
-  44% { transform: translateY(-2.8px) scale(0.9, 1.12) rotate(-3deg); }
-  68% { transform: translateY(0.8px) scale(1.07, 0.94) rotate(2deg); }
+  18% { transform: translateY(2.2px) scale(1.15, 0.83) rotate(0deg); }
+  44% { transform: translateY(-2.6px) scale(0.92, 1.1) rotate(-3deg); }
+  68% { transform: translateY(0.8px) scale(1.06, 0.95) rotate(2deg); }
   100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
 }
 
 @keyframes ci-checked-tick {
-  0%, 10% { opacity: 0; transform: translate(-2px, 3px) scale(0.3) rotate(-18deg); }
-  42% { opacity: 1; transform: translate(0.5px, -1px) scale(1.22) rotate(6deg); }
-  68% { opacity: 1; transform: translate(0, 0.3px) scale(0.93) rotate(-3deg); }
+  0%, 10% { opacity: 0; transform: translate(-1.5px, 2.5px) scale(0.32) rotate(-16deg); }
+  42% { opacity: 1; transform: translate(0.4px, -0.8px) scale(1.15) rotate(5deg); }
+  68% { opacity: 1; transform: translate(0, 0.3px) scale(0.94) rotate(-2deg); }
   100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
 }
 
@@ -655,25 +691,33 @@
    ========================================================================== */
 
 .chonk-icon--notified .ci-bell {
-  transform-origin: 50% 10%;
+  transform-box: view-box;
+  transform-origin: 24px 8.2px;
 }
 
 .chonk-icon--notified .ci-clapper {
-  transform-origin: 50% 10%;
+  transform-box: view-box;
+  transform-origin: 24px 8.2px;
 }
 
-.chonk-icon--notified .ci-dot {
+.chonk-icon--notified .ci-dot,
+.chonk-icon--notified .ci-dot-cut {
+  transform-box: view-box;
+  transform-origin: 37.2px 10.8px;
   opacity: 0;
   transform: scale(0.2);
 }
 
-.chonk-icon--notified[data-state="active"] .ci-dot {
+.chonk-icon--notified[data-state="active"] .ci-dot,
+.chonk-icon--notified[data-state="active"] .ci-dot-cut {
   opacity: 1;
   transform: scale(1);
 }
 
-.chonk-icon--notified:hover:not([data-playing="true"]) .ci-bell {
-  transform: rotate(9deg);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--notified:hover:not([data-playing="true"]) .ci-bell {
+    transform: rotate(9deg);
+  }
 }
 
 .chonk-icon--notified[data-playing="true"] .ci-bell {
@@ -684,34 +728,35 @@
   animation: ci-clapper-lag var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.chonk-icon--notified[data-playing="true"] .ci-dot {
+.chonk-icon--notified[data-playing="true"] .ci-dot,
+.chonk-icon--notified[data-playing="true"] .ci-dot-cut {
   animation: ci-bell-dot var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes ci-bell-swing {
   0% { transform: rotate(0deg) scale(1, 1); }
-  14% { transform: rotate(-18deg) scale(1.06, 0.94); }
-  30% { transform: rotate(16deg) scale(0.96, 1.04); }
-  48% { transform: rotate(-11deg) scale(1.02, 0.98); }
-  66% { transform: rotate(6deg) scale(1, 1); }
-  84% { transform: rotate(-2.5deg) scale(1, 1); }
+  14% { transform: rotate(-16deg) scale(1.05, 0.95); }
+  30% { transform: rotate(15deg) scale(0.96, 1.04); }
+  48% { transform: rotate(-10deg) scale(1.02, 0.98); }
+  66% { transform: rotate(5.5deg) scale(1, 1); }
+  84% { transform: rotate(-2deg) scale(1, 1); }
   100% { transform: rotate(0deg) scale(1, 1); }
 }
 
 @keyframes ci-clapper-lag {
   0% { transform: translateX(0) rotate(0deg); }
-  18% { transform: translateX(2.5px) rotate(-14deg); }
-  36% { transform: translateX(-3px) rotate(14deg); }
-  54% { transform: translateX(2px) rotate(-9deg); }
-  72% { transform: translateX(-1px) rotate(4deg); }
+  18% { transform: translateX(2.4px) rotate(-13deg); }
+  36% { transform: translateX(-2.8px) rotate(13deg); }
+  54% { transform: translateX(1.8px) rotate(-8deg); }
+  72% { transform: translateX(-0.9px) rotate(4deg); }
   100% { transform: translateX(0) rotate(0deg); }
 }
 
 @keyframes ci-bell-dot {
-  0%, 16% { opacity: 0; transform: translate(0, 3px) scale(0.2); }
-  42% { opacity: 1; transform: translate(0, -2.5px) scale(1.32); }
-  68% { opacity: 1; transform: translate(0, 0.6px) scale(0.9); }
-  84% { opacity: 1; transform: translate(0, -0.4px) scale(1.06); }
+  0%, 16% { opacity: 0; transform: translate(0, 2.5px) scale(0.2); }
+  42% { opacity: 1; transform: translate(0, -2px) scale(1.26); }
+  68% { opacity: 1; transform: translate(0, 0.5px) scale(0.92); }
+  84% { opacity: 1; transform: translate(0, -0.3px) scale(1.05); }
   100% { opacity: 1; transform: translate(0, 0) scale(1); }
 }
 
@@ -720,15 +765,19 @@
    ========================================================================== */
 
 .chonk-icon--uploaded .ci-arrow {
-  transform-origin: 50% 80%;
+  transform-box: view-box;
+  transform-origin: 24px 28px;
 }
 
 .chonk-icon--uploaded .ci-tray {
-  transform-origin: 50% 85%;
+  transform-box: view-box;
+  transform-origin: 24px 40px;
 }
 
-.chonk-icon--uploaded:hover:not([data-playing="true"]) .ci-arrow {
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--uploaded:hover:not([data-playing="true"]) .ci-arrow {
+    transform: translateY(-2px);
+  }
 }
 
 .chonk-icon--uploaded[data-playing="true"] .ci-arrow {
@@ -742,7 +791,7 @@
 @keyframes ci-ul-arrow {
   0% { transform: translateY(0) scale(1, 1); }
   18% { transform: translateY(3px) scale(1.14, 0.82); }
-  46% { transform: translateY(-6px) scale(0.88, 1.16); }
+  46% { transform: translateY(-5.5px) scale(0.89, 1.15); }
   70% { transform: translateY(1.4px) scale(1.08, 0.92); }
   86% { transform: translateY(-0.6px) scale(0.98, 1.03); }
   100% { transform: translateY(0) scale(1, 1); }
@@ -761,23 +810,24 @@
    ========================================================================== */
 
 .chonk-icon--shared .ci-hub {
-  transform-origin: 50% 50%;
+  transform-box: view-box;
+  transform-origin: 12.5px 24px;
 }
 
-.chonk-icon--shared .ci-branch--top {
-  transform-origin: 20% 78%;
-}
-
+.chonk-icon--shared .ci-branch--top,
 .chonk-icon--shared .ci-branch--bot {
-  transform-origin: 20% 22%;
+  transform-box: view-box;
+  transform-origin: 12.5px 24px;
 }
 
-.chonk-icon--shared:hover:not([data-playing="true"]) .ci-branch--top {
-  transform: translate(1.2px, -1px) rotate(-3deg);
-}
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--shared:hover:not([data-playing="true"]) .ci-branch--top {
+    transform: rotate(-4deg) scale(1.04);
+  }
 
-.chonk-icon--shared:hover:not([data-playing="true"]) .ci-branch--bot {
-  transform: translate(1.2px, 1px) rotate(3deg);
+  .chonk-icon--shared:hover:not([data-playing="true"]) .ci-branch--bot {
+    transform: rotate(4deg) scale(1.04);
+  }
 }
 
 .chonk-icon--shared[data-playing="true"] .ci-hub {
@@ -794,26 +844,26 @@
 
 @keyframes ci-share-hub {
   0% { transform: scale(1, 1); }
-  18% { transform: scale(1.2, 0.82); }
-  44% { transform: scale(0.88, 1.16); }
+  18% { transform: scale(1.2, 0.84); }
+  44% { transform: scale(0.9, 1.14); }
   70% { transform: scale(1.08, 0.94); }
   100% { transform: scale(1, 1); }
 }
 
 @keyframes ci-share-top {
-  0% { transform: translate(0, 0) scale(1); }
-  18% { transform: translate(-2px, 1.5px) scale(0.92); }
-  48% { transform: translate(3.5px, -2.5px) scale(1.08); }
-  74% { transform: translate(-0.8px, 0.6px) scale(0.98); }
-  100% { transform: translate(0, 0) scale(1); }
+  0% { transform: rotate(0deg) scale(1); }
+  18% { transform: rotate(6deg) scale(0.84); }
+  48% { transform: rotate(-7deg) scale(1.12); }
+  74% { transform: rotate(2.5deg) scale(0.97); }
+  100% { transform: rotate(0deg) scale(1); }
 }
 
 @keyframes ci-share-bot {
-  0% { transform: translate(0, 0) scale(1); }
-  22% { transform: translate(-2px, -1.5px) scale(0.92); }
-  52% { transform: translate(3.5px, 2.5px) scale(1.08); }
-  78% { transform: translate(-0.8px, -0.6px) scale(0.98); }
-  100% { transform: translate(0, 0) scale(1); }
+  0% { transform: rotate(0deg) scale(1); }
+  22% { transform: rotate(-6deg) scale(0.84); }
+  52% { transform: rotate(7deg) scale(1.12); }
+  78% { transform: rotate(-2.5deg) scale(0.97); }
+  100% { transform: rotate(0deg) scale(1); }
 }
 
 /* ==========================================================================
@@ -821,15 +871,19 @@
    ========================================================================== */
 
 .chonk-icon--pinned .ci-pin {
-  transform-origin: 50% 90%;
+  transform-box: view-box;
+  transform-origin: 24px 39px;
 }
 
 .chonk-icon--pinned .ci-pin-dot {
-  transform-origin: 50% 50%;
+  transform-box: view-box;
+  transform-origin: 24px 40.2px;
 }
 
-.chonk-icon--pinned:hover:not([data-playing="true"]) .ci-pin {
-  transform: translateY(-2px) rotate(-6deg);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--pinned:hover:not([data-playing="true"]) .ci-pin {
+    transform: translateY(-2px) rotate(-6deg);
+  }
 }
 
 .chonk-icon--pinned[data-playing="true"] .ci-pin {
@@ -842,17 +896,17 @@
 
 @keyframes ci-pin-drive {
   0% { transform: translateY(0) scale(1, 1) rotate(0deg); }
-  22% { transform: translateY(-6.5px) scale(0.92, 1.1) rotate(-14deg); }
-  50% { transform: translateY(2.2px) scale(1.16, 0.82) rotate(0deg); }
-  72% { transform: translateY(-1.5px) scale(0.96, 1.06) rotate(4deg); }
-  88% { transform: translateY(0.4px) scale(1.03, 0.98) rotate(-1deg); }
+  22% { transform: translateY(-6px) scale(0.94, 1.08) rotate(-13deg); }
+  50% { transform: translateY(1.8px) scale(1.1, 0.88) rotate(0deg); }
+  72% { transform: translateY(-1.4px) scale(0.97, 1.04) rotate(4deg); }
+  88% { transform: translateY(0.4px) scale(1.02, 0.98) rotate(-1deg); }
   100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
 }
 
 @keyframes ci-pin-dot {
   0% { opacity: 0.32; transform: scaleX(1); }
-  24% { opacity: 0.18; transform: scaleX(0.65); }
-  50% { opacity: 0.65; transform: scaleX(1.38); }
+  24% { opacity: 0.18; transform: scaleX(0.62); }
+  50% { opacity: 0.65; transform: scaleX(1.36); }
   74% { opacity: 0.38; transform: scaleX(0.92); }
   100% { opacity: 0.32; transform: scaleX(1); }
 }
@@ -862,16 +916,21 @@
    ========================================================================== */
 
 .chonk-icon--searched .ci-lens {
-  transform-origin: 48% 48%;
+  transform-box: view-box;
+  transform-origin: 24px 24px;
 }
 
 .chonk-icon--searched .ci-glint {
+  transform-box: view-box;
+  transform-origin: 20.5px 20.5px;
   opacity: 0;
-  transform: scale(0.3);
+  transform: scale(0.4);
 }
 
-.chonk-icon--searched:hover:not([data-playing="true"]) .ci-lens {
-  transform: rotate(9deg) scale(1.04);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--searched:hover:not([data-playing="true"]) .ci-lens {
+    transform: rotate(9deg) scale(1.04);
+  }
 }
 
 .chonk-icon--searched[data-playing="true"] .ci-lens {
@@ -884,17 +943,17 @@
 
 @keyframes ci-search-sweep {
   0% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
-  20% { transform: translate(-2.5px, 1.5px) rotate(-13deg) scale(1.06, 0.94); }
-  48% { transform: translate(3.2px, -2px) rotate(15deg) scale(0.95, 1.06); }
-  74% { transform: translate(-1px, 0.5px) rotate(-4deg) scale(1.03, 0.97); }
+  20% { transform: translate(-2.8px, 1.4px) rotate(-14deg) scale(1.05, 0.95); }
+  48% { transform: translate(3.2px, -2px) rotate(14deg) scale(0.96, 1.05); }
+  74% { transform: translate(-1px, 0.5px) rotate(-4deg) scale(1.02, 0.98); }
   100% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
 }
 
 @keyframes ci-search-glint {
-  0%, 28% { opacity: 0; transform: scale(0.25); }
-  52% { opacity: 0.72; transform: scale(1.28); }
-  78% { opacity: 0.4; transform: scale(0.95); }
-  100% { opacity: 0; transform: scale(0.2); }
+  0%, 24% { opacity: 0; transform: scale(0.4) rotate(-25deg); }
+  50% { opacity: 0.72; transform: scale(1.1) rotate(0deg); }
+  78% { opacity: 0.42; transform: scale(0.95) rotate(10deg); }
+  100% { opacity: 0; transform: scale(0.4) rotate(20deg); }
 }
 
 /* ==========================================================================
@@ -902,19 +961,24 @@
    ========================================================================== */
 
 .chonk-icon--edited .ci-pencil {
-  transform-origin: 22% 76%;
+  transform-box: view-box;
+  transform-origin: 12px 32px;
 }
 
 .chonk-icon--edited .ci-baseline {
-  transform-origin: left center;
+  transform-box: view-box;
+  transform-origin: 8.5px 40.7px;
+  opacity: 0.45;
 }
 
 .chonk-icon--edited[data-state="active"] .ci-baseline {
-  opacity: 0.92;
+  opacity: 0.85;
 }
 
-.chonk-icon--edited:hover:not([data-playing="true"]) .ci-pencil {
-  transform: translate(1px, -2px) rotate(-6deg);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--edited:hover:not([data-playing="true"]) .ci-pencil {
+    transform: translate(1px, -2px) rotate(-6deg);
+  }
 }
 
 .chonk-icon--edited[data-playing="true"] .ci-pencil {
@@ -927,19 +991,19 @@
 
 @keyframes ci-edit-pencil {
   0% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
-  16% { transform: translate(-1px, -3.5px) rotate(-8deg) scale(0.94, 1.06); }
-  34% { transform: translate(4.5px, -0.5px) rotate(6deg) scale(1.06, 0.94); }
-  54% { transform: translate(-2px, 0) rotate(-7deg) scale(0.97, 1.03); }
-  74% { transform: translate(2.2px, 0) rotate(4deg) scale(1.04, 0.96); }
+  16% { transform: translate(-2.5px, -2px) rotate(-9deg) scale(0.95, 1.05); }
+  34% { transform: translate(4.5px, 0px) rotate(6deg) scale(1.05, 0.95); }
+  54% { transform: translate(-1px, -0.5px) rotate(-6deg) scale(0.98, 1.02); }
+  74% { transform: translate(2.5px, 0px) rotate(4deg) scale(1.03, 0.97); }
   100% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
 }
 
 @keyframes ci-edit-line {
-  0% { transform: scaleX(1); opacity: 0.55; }
-  22% { transform: scaleX(0.35); opacity: 0.7; }
-  56% { transform: scaleX(1.08); opacity: 1; }
-  82% { transform: scaleX(0.97); opacity: 1; }
-  100% { transform: scaleX(1); opacity: 1; }
+  0% { transform: scaleX(1); opacity: 0.45; }
+  20% { transform: scaleX(0.28); opacity: 0.72; }
+  56% { transform: scaleX(1.06); opacity: 0.95; }
+  82% { transform: scaleX(0.98); opacity: 0.88; }
+  100% { transform: scaleX(1); opacity: 0.85; }
 }
 
 /* ==========================================================================
@@ -947,20 +1011,26 @@
    ========================================================================== */
 
 .chonk-icon--archived .ci-arch-lid {
-  transform-origin: 50% 80%;
+  transform-box: view-box;
+  transform-origin: 9px 15px;
 }
 
 .chonk-icon--archived .ci-arch-box {
-  transform-origin: 50% 88%;
+  transform-box: view-box;
+  transform-origin: 24px 42px;
 }
 
 .chonk-icon--archived .ci-card {
+  transform-box: view-box;
+  transform-origin: 24px 18px;
   opacity: 0;
   transform: translateY(-4px) scale(0.9);
 }
 
-.chonk-icon--archived:hover:not([data-playing="true"]) .ci-arch-lid {
-  transform: translateY(-2.2px);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--archived:hover:not([data-playing="true"]) .ci-arch-lid {
+    transform: translateY(-1.8px) rotate(-6deg);
+  }
 }
 
 .chonk-icon--archived[data-playing="true"] .ci-arch-lid {
@@ -977,26 +1047,26 @@
 
 @keyframes ci-arch-lid {
   0% { transform: translateY(0) rotate(0deg); }
-  24% { transform: translateY(-6px) rotate(-8deg); }
-  48% { transform: translateY(-6px) rotate(6deg); }
-  70% { transform: translateY(1.2px) rotate(-1deg); }
-  86% { transform: translateY(-0.5px) rotate(0deg); }
+  22% { transform: translateY(-3.5px) rotate(-18deg); }
+  46% { transform: translateY(-4px) rotate(-20deg); }
+  70% { transform: translateY(1.2px) rotate(2deg); }
+  86% { transform: translateY(-0.5px) rotate(-1deg); }
   100% { transform: translateY(0) rotate(0deg); }
 }
 
 @keyframes ci-arch-box {
   0% { transform: scale(1, 1); }
   22% { transform: scale(0.96, 1.04); }
-  70% { transform: scale(1.13, 0.85); }
-  86% { transform: scale(0.96, 1.05); }
+  70% { transform: scale(1.12, 0.86); }
+  86% { transform: scale(0.97, 1.04); }
   100% { transform: scale(1, 1); }
 }
 
 @keyframes ci-arch-card {
-  0%, 10% { opacity: 0; transform: translateY(-4px) scale(0.82); }
-  30% { opacity: 1; transform: translateY(-9px) scale(1); }
-  58% { opacity: 1; transform: translateY(6px) scale(0.9); }
-  66%, 100% { opacity: 0; transform: translateY(10px) scale(0.6); }
+  0%, 10% { opacity: 0; transform: translateY(-3px) scale(0.84) rotate(8deg); }
+  30% { opacity: 1; transform: translateY(-9px) scale(1) rotate(-6deg); }
+  58% { opacity: 1; transform: translateY(5px) scale(0.9) rotate(2deg); }
+  66%, 100% { opacity: 0; transform: translateY(10px) scale(0.6) rotate(0deg); }
 }
 
 /* ==========================================================================
@@ -1004,15 +1074,19 @@
    ========================================================================== */
 
 .chonk-icon--flagged .ci-pole {
-  transform-origin: 50% 90%;
+  transform-box: view-box;
+  transform-origin: 13.3px 42px;
 }
 
 .chonk-icon--flagged .ci-pennant {
-  transform-origin: 8% 50%;
+  transform-box: view-box;
+  transform-origin: 13.5px 18px;
 }
 
-.chonk-icon--flagged:hover:not([data-playing="true"]) .ci-pennant {
-  transform: scaleX(1.05) rotate(-4deg);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--flagged:hover:not([data-playing="true"]) .ci-pennant {
+    transform: scaleX(1.05) rotate(-4deg);
+  }
 }
 
 .chonk-icon--flagged[data-playing="true"] .ci-pole {
@@ -1025,18 +1099,18 @@
 
 @keyframes ci-flag-pole {
   0% { transform: translateY(0) scale(1, 1); }
-  18% { transform: translateY(2.5px) scale(1.1, 0.9); }
-  46% { transform: translateY(-2px) scale(0.95, 1.05); }
-  74% { transform: translateY(0.6px) scale(1.03, 0.97); }
+  18% { transform: translateY(2.2px) scale(1.08, 0.91); }
+  46% { transform: translateY(-1.8px) scale(0.96, 1.05); }
+  74% { transform: translateY(0.5px) scale(1.02, 0.98); }
   100% { transform: translateY(0) scale(1, 1); }
 }
 
 @keyframes ci-flag-wave {
   0% { transform: scaleX(1) rotate(0deg); }
-  18% { transform: scaleX(0.48) rotate(-10deg); }
-  46% { transform: scaleX(1.14) rotate(7deg); }
-  70% { transform: scaleX(0.95) rotate(-4deg); }
-  86% { transform: scaleX(1.04) rotate(2deg); }
+  18% { transform: scaleX(0.62) rotate(-8deg); }
+  46% { transform: scaleX(1.12) rotate(6deg); }
+  70% { transform: scaleX(0.96) rotate(-3.5deg); }
+  86% { transform: scaleX(1.03) rotate(1.5deg); }
   100% { transform: scaleX(1) rotate(0deg); }
 }
 
@@ -1045,11 +1119,14 @@
    ========================================================================== */
 
 .chonk-icon--commented .ci-bubble {
-  transform-origin: 42% 82%;
+  transform-box: view-box;
+  transform-origin: 18px 36px;
 }
 
-.chonk-icon--commented:hover:not([data-playing="true"]) .ci-bubble {
-  transform: translateY(-1.8px) rotate(-3deg);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--commented:hover:not([data-playing="true"]) .ci-bubble {
+    transform: translateY(-1.8px) rotate(-3deg);
+  }
 }
 
 .chonk-icon--commented[data-playing="true"] .ci-bubble {
@@ -1069,62 +1146,69 @@
 }
 
 @keyframes ci-comment-bubble {
-  0% { transform: translateY(0) scale(1, 1); }
-  18% { transform: translateY(2px) scale(1.14, 0.84); }
-  44% { transform: translateY(-4px) scale(0.93, 1.09); }
-  72% { transform: translateY(0.8px) scale(1.05, 0.95); }
-  100% { transform: translateY(0) scale(1, 1); }
+  0% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+  18% { transform: translateY(2px) scale(1.13, 0.85) rotate(-2deg); }
+  44% { transform: translateY(-3.8px) scale(0.94, 1.08) rotate(2deg); }
+  72% { transform: translateY(0.8px) scale(1.04, 0.96) rotate(-1deg); }
+  100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
 }
 
 @keyframes ci-cdot-1 {
-  0%, 16% { transform: translateY(0) scale(1); }
-  34% { transform: translateY(-3.5px) scale(1.22); }
-  54%, 100% { transform: translateY(0) scale(1); }
+  0%, 14% { transform: translateY(0) scale(1); }
+  32% { transform: translateY(-4.2px) scale(1.25); }
+  52%, 100% { transform: translateY(0) scale(1); }
 }
 
 @keyframes ci-cdot-2 {
-  0%, 28% { transform: translateY(0) scale(1); }
-  46% { transform: translateY(-3.5px) scale(1.22); }
-  68%, 100% { transform: translateY(0) scale(1); }
+  0%, 26% { transform: translateY(0) scale(1); }
+  44% { transform: translateY(-4.2px) scale(1.25); }
+  66%, 100% { transform: translateY(0) scale(1); }
 }
 
 @keyframes ci-cdot-3 {
-  0%, 40% { transform: translateY(0) scale(1); }
-  58% { transform: translateY(-3.5px) scale(1.22); }
-  80%, 100% { transform: translateY(0) scale(1); }
+  0%, 38% { transform: translateY(0) scale(1); }
+  56% { transform: translateY(-4.2px) scale(1.25); }
+  78%, 100% { transform: translateY(0) scale(1); }
 }
 
 /* ==========================================================================
-   21. Hidden — Blink & Slash (580ms)
+   21. Hidden — Blink & Diagonal Slash (580ms)
    ========================================================================== */
 
 .chonk-icon--hidden .ci-eye {
-  transform-origin: 50% 50%;
+  transform-box: view-box;
+  transform-origin: 24px 24px;
 }
 
 .chonk-icon--hidden .ci-pupil {
-  transform-origin: 50% 50%;
+  transform-box: view-box;
+  transform-origin: 24px 24px;
   opacity: 1;
 }
 
 .chonk-icon--hidden[data-state="active"] .ci-pupil {
-  opacity: 0.45;
+  opacity: 0.5;
   transform: scale(0.82);
 }
 
-.chonk-icon--hidden .ci-slash {
+.chonk-icon--hidden .ci-slash,
+.chonk-icon--hidden .ci-slash-cut {
+  transform-box: view-box;
+  transform-origin: 24px 24px;
   opacity: 0;
-  transform-origin: 50% 50%;
-  transform: scale(0.2);
+  transform: scale(0.15);
 }
 
-.chonk-icon--hidden[data-state="active"] .ci-slash {
+.chonk-icon--hidden[data-state="active"] .ci-slash,
+.chonk-icon--hidden[data-state="active"] .ci-slash-cut {
   opacity: 1;
   transform: scale(1);
 }
 
-.chonk-icon--hidden:hover:not([data-playing="true"]) .ci-eye {
-  transform: scaleY(0.84);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--hidden:hover:not([data-playing="true"]) .ci-eye {
+    transform: scaleY(0.86);
+  }
 }
 
 .chonk-icon--hidden[data-playing="true"] .ci-eye {
@@ -1135,28 +1219,29 @@
   animation: ci-hide-pupil var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.chonk-icon--hidden[data-playing="true"] .ci-slash {
+.chonk-icon--hidden[data-playing="true"] .ci-slash,
+.chonk-icon--hidden[data-playing="true"] .ci-slash-cut {
   animation: ci-hide-slash var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes ci-hide-blink {
   0% { transform: scale(1, 1); }
-  22% { transform: scale(1.12, 0.32); }
-  48% { transform: scale(0.94, 1.12); }
-  74% { transform: scale(1.04, 0.96); }
+  22% { transform: scale(1.1, 0.36); }
+  48% { transform: scale(0.95, 1.1); }
+  74% { transform: scale(1.03, 0.97); }
   100% { transform: scale(1, 1); }
 }
 
 @keyframes ci-hide-pupil {
   0% { opacity: 1; transform: scale(1); }
-  22% { opacity: 0.5; transform: scale(0.45); }
-  58% { opacity: 0.45; transform: scale(0.9); }
-  100% { opacity: 0.45; transform: scale(0.82); }
+  22% { opacity: 0.45; transform: scale(0.45); }
+  58% { opacity: 0.5; transform: scale(0.92); }
+  100% { opacity: 0.5; transform: scale(0.82); }
 }
 
 @keyframes ci-hide-slash {
-  0%, 18% { opacity: 0; transform: translate(-3.5px, -3.5px) scale(0.2); }
-  48% { opacity: 1; transform: translate(0.6px, 0.6px) scale(1.13); }
+  0%, 16% { opacity: 0; transform: translate(-3.5px, -3.5px) scale(0.2); }
+  48% { opacity: 1; transform: translate(0.6px, 0.6px) scale(1.08); }
   74% { opacity: 1; transform: translate(-0.3px, -0.3px) scale(0.97); }
   100% { opacity: 1; transform: translate(0, 0) scale(1); }
 }
@@ -1166,15 +1251,19 @@
    ========================================================================== */
 
 .chonk-icon--verified .ci-shield {
-  transform-origin: 50% 82%;
+  transform-box: view-box;
+  transform-origin: 24px 37px;
 }
 
 .chonk-icon--verified .ci-vcheck {
-  transform-origin: 42% 66%;
+  transform-box: view-box;
+  transform-origin: 22px 26px;
 }
 
-.chonk-icon--verified:hover:not([data-playing="true"]) .ci-shield {
-  transform: translateY(-1.8px) scale(1.04);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--verified:hover:not([data-playing="true"]) .ci-shield {
+    transform: translateY(-1.8px) scale(1.04);
+  }
 }
 
 .chonk-icon--verified[data-playing="true"] .ci-shield {
@@ -1187,16 +1276,16 @@
 
 @keyframes ci-ver-shield {
   0% { transform: translateY(0) scale(1, 1) rotate(0deg); }
-  18% { transform: translateY(2.2px) scale(1.13, 0.85) rotate(-6deg); }
-  46% { transform: translateY(-3px) scale(0.91, 1.14) rotate(4deg); }
-  72% { transform: translateY(0.8px) scale(1.06, 0.95) rotate(-2deg); }
+  18% { transform: translateY(2px) scale(1.11, 0.87) rotate(-5deg); }
+  46% { transform: translateY(-2.8px) scale(0.92, 1.12) rotate(4deg); }
+  72% { transform: translateY(0.8px) scale(1.05, 0.96) rotate(-2deg); }
   100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
 }
 
 @keyframes ci-ver-check {
-  0%, 14% { transform: scale(0.25) rotate(-16deg); opacity: 0; }
-  46% { transform: scale(1.24) rotate(6deg); opacity: 1; }
-  72% { transform: scale(0.93) rotate(-2deg); opacity: 1; }
+  0%, 14% { transform: scale(0.28) rotate(-14deg); opacity: 0; }
+  46% { transform: scale(1.16) rotate(5deg); opacity: 1; }
+  72% { transform: scale(0.94) rotate(-2deg); opacity: 1; }
   100% { transform: scale(1) rotate(0deg); opacity: 1; }
 }
 
@@ -1205,42 +1294,49 @@
    ========================================================================== */
 
 .chonk-icon--linked .ci-link-bl {
-  transform-origin: 42% 58%;
+  transform-box: view-box;
+  transform-origin: 18px 30px;
 }
 
-.chonk-icon--linked .ci-link-tr {
-  transform-origin: 58% 42%;
+.chonk-icon--linked .ci-link-tr,
+.chonk-icon--linked .ci-link-tr-cut {
+  transform-box: view-box;
+  transform-origin: 30px 18px;
 }
 
-.chonk-icon--linked:hover:not([data-playing="true"]) .ci-link-bl {
-  transform: translate(-1.3px, 1.3px);
-}
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--linked:hover:not([data-playing="true"]) .ci-link-bl {
+    transform: translate(-1.3px, 1.3px);
+  }
 
-.chonk-icon--linked:hover:not([data-playing="true"]) .ci-link-tr {
-  transform: translate(1.3px, -1.3px);
+  .chonk-icon--linked:hover:not([data-playing="true"]) .ci-link-tr,
+  .chonk-icon--linked:hover:not([data-playing="true"]) .ci-link-tr-cut {
+    transform: translate(1.3px, -1.3px);
+  }
 }
 
 .chonk-icon--linked[data-playing="true"] .ci-link-bl {
   animation: ci-link-bl var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.chonk-icon--linked[data-playing="true"] .ci-link-tr {
+.chonk-icon--linked[data-playing="true"] .ci-link-tr,
+.chonk-icon--linked[data-playing="true"] .ci-link-tr-cut {
   animation: ci-link-tr var(--ci-duration) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes ci-link-bl {
   0% { transform: translate(0, 0) scale(1, 1); }
-  22% { transform: translate(-3.4px, 3.4px) scale(0.95, 1.05); }
-  50% { transform: translate(1.3px, -1.3px) scale(1.12, 0.88); }
-  74% { transform: translate(-0.7px, 0.7px) scale(0.97, 1.03); }
+  22% { transform: translate(-3.2px, 3.2px) scale(0.95, 1.05); }
+  50% { transform: translate(1.2px, -1.2px) scale(1.1, 0.9); }
+  74% { transform: translate(-0.6px, 0.6px) scale(0.97, 1.03); }
   100% { transform: translate(0, 0) scale(1, 1); }
 }
 
 @keyframes ci-link-tr {
   0% { transform: translate(0, 0) scale(1, 1); }
-  22% { transform: translate(3.4px, -3.4px) scale(0.95, 1.05); }
-  50% { transform: translate(-1.3px, 1.3px) scale(1.12, 0.88); }
-  74% { transform: translate(0.7px, -0.7px) scale(0.97, 1.03); }
+  22% { transform: translate(3.2px, -3.2px) scale(0.95, 1.05); }
+  50% { transform: translate(-1.2px, 1.2px) scale(1.1, 0.9); }
+  74% { transform: translate(0.6px, -0.6px) scale(0.97, 1.03); }
   100% { transform: translate(0, 0) scale(1, 1); }
 }
 
@@ -1249,11 +1345,14 @@
    ========================================================================== */
 
 .chonk-icon--tagged .ci-tag {
-  transform-origin: 28% 28%;
+  transform-box: view-box;
+  transform-origin: 17.2px 17.2px;
 }
 
-.chonk-icon--tagged:hover:not([data-playing="true"]) .ci-tag {
-  transform: rotate(9deg);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--tagged:hover:not([data-playing="true"]) .ci-tag {
+    transform: rotate(9deg);
+  }
 }
 
 .chonk-icon--tagged[data-playing="true"] .ci-tag {
@@ -1262,8 +1361,8 @@
 
 @keyframes ci-tag-swing {
   0% { transform: translateY(0) rotate(0deg) scale(1, 1); }
-  16% { transform: translateY(-2px) rotate(-17deg) scale(0.95, 1.06); }
-  36% { transform: translateY(1.2px) rotate(15deg) scale(1.06, 0.94); }
+  16% { transform: translateY(-1.6px) rotate(-17deg) scale(0.96, 1.05); }
+  36% { transform: translateY(1px) rotate(14deg) scale(1.05, 0.95); }
   56% { transform: translateY(0) rotate(-9deg) scale(0.98, 1.02); }
   76% { transform: translateY(0) rotate(5deg) scale(1.02, 0.98); }
   90% { transform: translateY(0) rotate(-2deg) scale(1, 1); }
@@ -1275,7 +1374,8 @@
    ========================================================================== */
 
 .chonk-icon--filtered .ci-funnel {
-  transform-origin: 50% 40%;
+  transform-box: view-box;
+  transform-origin: 24px 20px;
 }
 
 .chonk-icon--filtered .ci-fdrop {
@@ -1283,8 +1383,10 @@
   transform: translateY(-6px) scale(0.3);
 }
 
-.chonk-icon--filtered:hover:not([data-playing="true"]) .ci-funnel {
-  transform: rotate(-6deg);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--filtered:hover:not([data-playing="true"]) .ci-funnel {
+    transform: rotate(-6deg);
+  }
 }
 
 .chonk-icon--filtered[data-playing="true"] .ci-funnel {
@@ -1301,7 +1403,7 @@
 
 @keyframes ci-filter-shake {
   0% { transform: rotate(0deg) scale(1, 1); }
-  18% { transform: rotate(-10deg) scale(1.07, 0.94); }
+  18% { transform: rotate(-10deg) scale(1.06, 0.95); }
   38% { transform: rotate(9deg) scale(0.96, 1.05); }
   58% { transform: rotate(-5deg) scale(1.03, 0.97); }
   78% { transform: rotate(2.5deg) scale(0.99, 1.01); }
@@ -1309,17 +1411,17 @@
 }
 
 @keyframes ci-fdrop-1 {
-  0%, 16% { opacity: 0; transform: translateY(-6px) scale(0.3); }
-  36% { opacity: 1; transform: translateY(1px) scale(1.1); }
-  72% { opacity: 0.85; transform: translateY(7px) scale(0.95); }
+  0%, 16% { opacity: 0; transform: translateY(-5px) scale(0.35); }
+  36% { opacity: 1; transform: translateY(1px) scale(1.12); }
+  72% { opacity: 0.9; transform: translateY(6.5px) scale(0.95); }
   88%, 100% { opacity: 0; transform: translateY(10px) scale(0.3); }
 }
 
 @keyframes ci-fdrop-2 {
-  0%, 30% { opacity: 0; transform: translateY(-8px) scale(0.25); }
-  50% { opacity: 1; transform: translateY(-1px) scale(1.05); }
-  82% { opacity: 0.75; transform: translateY(5px) scale(0.85); }
-  98%, 100% { opacity: 0; transform: translateY(8px) scale(0.2); }
+  0%, 30% { opacity: 0; transform: translateY(-6px) scale(0.3); }
+  50% { opacity: 1; transform: translateY(0) scale(1.08); }
+  82% { opacity: 0.8; transform: translateY(5.5px) scale(0.88); }
+  98%, 100% { opacity: 0; transform: translateY(8.5px) scale(0.25); }
 }
 
 /* ==========================================================================
@@ -1327,19 +1429,23 @@
    ========================================================================== */
 
 .chonk-icon--sorted .ci-sort-up {
-  transform-origin: 50% 80%;
+  transform-box: view-box;
+  transform-origin: 15.5px 36px;
 }
 
 .chonk-icon--sorted .ci-sort-down {
-  transform-origin: 50% 20%;
+  transform-box: view-box;
+  transform-origin: 32.5px 12px;
 }
 
-.chonk-icon--sorted:hover:not([data-playing="true"]) .ci-sort-up {
-  transform: translateY(-2px);
-}
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--sorted:hover:not([data-playing="true"]) .ci-sort-up {
+    transform: translateY(-2px);
+  }
 
-.chonk-icon--sorted:hover:not([data-playing="true"]) .ci-sort-down {
-  transform: translateY(2px);
+  .chonk-icon--sorted:hover:not([data-playing="true"]) .ci-sort-down {
+    transform: translateY(2px);
+  }
 }
 
 .chonk-icon--sorted[data-playing="true"] .ci-sort-up {
@@ -1371,20 +1477,26 @@
    ========================================================================== */
 
 .chonk-icon--captured .ci-camera {
-  transform-origin: 50% 82%;
+  transform-box: view-box;
+  transform-origin: 24px 37px;
 }
 
 .chonk-icon--captured .ci-shutter-dot {
-  transform-origin: 50% 50%;
+  transform-box: view-box;
+  transform-origin: 24px 26.5px;
 }
 
 .chonk-icon--captured .ci-flash {
+  transform-box: view-box;
+  transform-origin: 39px 9.5px;
   opacity: 0;
   transform: scale(0.2);
 }
 
-.chonk-icon--captured:hover:not([data-playing="true"]) .ci-camera {
-  transform: translateY(1px) scale(1.04, 0.96);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--captured:hover:not([data-playing="true"]) .ci-camera {
+    transform: translateY(1px) scale(1.04, 0.96);
+  }
 }
 
 .chonk-icon--captured[data-playing="true"] .ci-camera {
@@ -1401,7 +1513,7 @@
 
 @keyframes ci-cam-press {
   0% { transform: translateY(0) scale(1, 1); }
-  20% { transform: translateY(2.5px) scale(1.12, 0.83); }
+  20% { transform: translateY(2.2px) scale(1.11, 0.85); }
   46% { transform: translateY(-2px) scale(0.95, 1.07); }
   74% { transform: translateY(0.6px) scale(1.04, 0.96); }
   100% { transform: translateY(0) scale(1, 1); }
@@ -1417,7 +1529,7 @@
 
 @keyframes ci-cam-flash {
   0%, 16% { opacity: 0; transform: scale(0.15) rotate(0deg); }
-  36% { opacity: 1; transform: scale(1.38) rotate(35deg); }
+  36% { opacity: 1; transform: scale(1.36) rotate(35deg); }
   72% { opacity: 0.45; transform: scale(0.9) rotate(75deg); }
   100% { opacity: 0; transform: scale(0.1) rotate(95deg); }
 }
@@ -1427,11 +1539,14 @@
    ========================================================================== */
 
 .chonk-icon--played .ci-play {
-  transform-origin: 42% 50%;
+  transform-box: view-box;
+  transform-origin: 21px 24px;
 }
 
-.chonk-icon--played:hover:not([data-playing="true"]) .ci-play {
-  transform: translateX(2px) scale(1.05);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--played:hover:not([data-playing="true"]) .ci-play {
+    transform: translateX(2px) scale(1.05);
+  }
 }
 
 .chonk-icon--played[data-playing="true"] .ci-play {
@@ -1440,8 +1555,8 @@
 
 @keyframes ci-play-lunge {
   0% { transform: translateX(0) scale(1, 1) rotate(0deg); }
-  20% { transform: translateX(-3.6px) scale(0.91, 1.1) rotate(-10deg); }
-  48% { transform: translateX(4.8px) scale(1.14, 0.87) rotate(3deg); }
+  20% { transform: translateX(-3.6px) scale(0.9, 1.11) rotate(-10deg); }
+  48% { transform: translateX(4.8px) scale(1.14, 0.88) rotate(3deg); }
   74% { transform: translateX(-1.4px) scale(0.96, 1.04) rotate(-2deg); }
   100% { transform: translateX(0) scale(1, 1) rotate(0deg); }
 }
@@ -1451,19 +1566,23 @@
    ========================================================================== */
 
 .chonk-icon--paused .ci-pbar--left {
-  transform-origin: 50% 85%;
+  transform-box: view-box;
+  transform-origin: 15.5px 38px;
 }
 
 .chonk-icon--paused .ci-pbar--right {
-  transform-origin: 50% 85%;
+  transform-box: view-box;
+  transform-origin: 32.5px 38px;
 }
 
-.chonk-icon--paused:hover:not([data-playing="true"]) .ci-pbar--left {
-  transform: translateX(-1.4px) rotate(-3deg);
-}
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--paused:hover:not([data-playing="true"]) .ci-pbar--left {
+    transform: translateX(-1.2px) rotate(-3deg);
+  }
 
-.chonk-icon--paused:hover:not([data-playing="true"]) .ci-pbar--right {
-  transform: translateX(1.4px) rotate(3deg);
+  .chonk-icon--paused:hover:not([data-playing="true"]) .ci-pbar--right {
+    transform: translateX(1.2px) rotate(3deg);
+  }
 }
 
 .chonk-icon--paused[data-playing="true"] .ci-pbar--left {
@@ -1476,16 +1595,16 @@
 
 @keyframes ci-pause-left {
   0% { transform: translateY(0) rotate(0deg) scale(1, 1); }
-  18% { transform: translateY(-4px) rotate(-8deg) scale(0.92, 1.08); }
-  42% { transform: translateY(1.8px) rotate(0deg) scale(1.18, 0.86); }
+  18% { transform: translateY(-3.6px) rotate(-6deg) scale(0.93, 1.07); }
+  42% { transform: translateY(1.6px) rotate(0deg) scale(1.16, 0.87); }
   66% { transform: translateY(-0.8px) rotate(2deg) scale(0.97, 1.04); }
   100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
 }
 
 @keyframes ci-pause-right {
   0%, 10% { transform: translateY(0) rotate(0deg) scale(1, 1); }
-  30% { transform: translateY(-4px) rotate(8deg) scale(0.92, 1.08); }
-  54% { transform: translateY(1.8px) rotate(0deg) scale(1.18, 0.86); }
+  30% { transform: translateY(-3.6px) rotate(6deg) scale(0.93, 1.07); }
+  54% { transform: translateY(1.6px) rotate(0deg) scale(1.16, 0.87); }
   78% { transform: translateY(-0.8px) rotate(-2deg) scale(0.97, 1.04); }
   100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
 }
@@ -1495,19 +1614,24 @@
    ========================================================================== */
 
 .chonk-icon--scheduled .ci-cal-tabs {
-  transform-origin: 50% 80%;
+  transform-box: view-box;
+  transform-origin: 24px 14px;
 }
 
 .chonk-icon--scheduled .ci-cal-body {
-  transform-origin: 50% 85%;
+  transform-box: view-box;
+  transform-origin: 24px 40px;
 }
 
 .chonk-icon--scheduled .ci-cal-dot {
-  transform-origin: 50% 50%;
+  transform-box: view-box;
+  transform-origin: 32.5px 31px;
 }
 
-.chonk-icon--scheduled:hover:not([data-playing="true"]) .ci-cal-tabs {
-  transform: translateY(-1.8px);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--scheduled:hover:not([data-playing="true"]) .ci-cal-tabs {
+    transform: translateY(-1.5px);
+  }
 }
 
 .chonk-icon--scheduled[data-playing="true"] .ci-cal-tabs {
@@ -1524,23 +1648,23 @@
 
 @keyframes ci-cal-tabs {
   0% { transform: translateY(0) scale(1, 1); }
-  20% { transform: translateY(-4px) scale(0.94, 1.1); }
-  48% { transform: translateY(1.5px) scale(1.08, 0.9); }
-  76% { transform: translateY(-0.8px) scale(0.98, 1.03); }
+  20% { transform: translateY(-2.4px) scale(0.95, 1.08); }
+  48% { transform: translateY(1.2px) scale(1.06, 0.92); }
+  76% { transform: translateY(-0.6px) scale(0.98, 1.02); }
   100% { transform: translateY(0) scale(1, 1); }
 }
 
 @keyframes ci-cal-body {
   0% { transform: translateY(0) scale(1, 1); }
-  22% { transform: translateY(2px) scale(1.12, 0.86); }
-  50% { transform: translateY(-1.8px) scale(0.95, 1.06); }
+  22% { transform: translateY(1.8px) scale(1.1, 0.88); }
+  50% { transform: translateY(-1.6px) scale(0.96, 1.05); }
   76% { transform: translateY(0.5px) scale(1.03, 0.97); }
   100% { transform: translateY(0) scale(1, 1); }
 }
 
 @keyframes ci-cal-dot {
-  0%, 18% { transform: scale(0.15); opacity: 0.1; }
-  48% { transform: scale(1.42); opacity: 1; }
+  0%, 18% { transform: scale(0.2); opacity: 0.12; }
+  48% { transform: scale(1.36); opacity: 1; }
   76% { transform: scale(0.88); opacity: 1; }
   100% { transform: scale(1); opacity: 1; }
 }
@@ -1550,11 +1674,14 @@
    ========================================================================== */
 
 .chonk-icon--replied .ci-reply {
-  transform-origin: 58% 68%;
+  transform-box: view-box;
+  transform-origin: 28px 28px;
 }
 
-.chonk-icon--replied:hover:not([data-playing="true"]) .ci-reply {
-  transform: translateX(-2px) rotate(-4deg);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--replied:hover:not([data-playing="true"]) .ci-reply {
+    transform: translateX(-2px) rotate(-4deg);
+  }
 }
 
 .chonk-icon--replied[data-playing="true"] .ci-reply {
@@ -1563,9 +1690,9 @@
 
 @keyframes ci-reply-swoop {
   0% { transform: translateX(0) scale(1, 1) rotate(0deg); }
-  20% { transform: translateX(4.2px) scale(0.92, 1.07) rotate(6deg); }
-  48% { transform: translateX(-4.8px) scale(1.12, 0.88) rotate(-5deg); }
-  74% { transform: translateX(1.6px) scale(0.97, 1.03) rotate(2deg); }
+  20% { transform: translateX(4px) scale(0.92, 1.07) rotate(6deg); }
+  48% { transform: translateX(-4.6px) scale(1.12, 0.88) rotate(-5deg); }
+  74% { transform: translateX(1.5px) scale(0.97, 1.03) rotate(2deg); }
   100% { transform: translateX(0) scale(1, 1) rotate(0deg); }
 }
 
@@ -1574,7 +1701,8 @@
    ========================================================================== */
 
 .chonk-icon--zapped .ci-bolt {
-  transform-origin: 50% 50%;
+  transform-box: view-box;
+  transform-origin: 24px 24px;
 }
 
 .chonk-icon--zapped .ci-zspark {
@@ -1582,8 +1710,10 @@
   transform: scale(0.2);
 }
 
-.chonk-icon--zapped:hover:not([data-playing="true"]) .ci-bolt {
-  transform: rotate(-5deg) scale(1.05);
+@media (hover: hover) and (pointer: fine) {
+  .chonk-icon--zapped:hover:not([data-playing="true"]) .ci-bolt {
+    transform: rotate(-5deg) scale(1.05);
+  }
 }
 
 .chonk-icon--zapped[data-playing="true"] .ci-bolt {
@@ -1600,22 +1730,23 @@
 
 @keyframes ci-zap-strike {
   0% { transform: translateY(0) rotate(0deg) scale(1, 1); }
-  18% { transform: translateY(-4.5px) rotate(-12deg) scale(0.9, 1.12); }
-  44% { transform: translateY(3.5px) rotate(4deg) scale(1.18, 0.82); }
-  70% { transform: translateY(-1.5px) rotate(-3deg) scale(0.96, 1.05); }
+  16% { transform: translateY(-4px) rotate(-10deg) scale(0.92, 1.1); }
+  38% { transform: translateY(2.8px) rotate(5deg) scale(1.12, 0.89); }
+  52% { transform: translateY(-1px) rotate(-6deg) scale(0.98, 1.05); }
+  70% { transform: translateY(0.8px) rotate(3deg) scale(1.04, 0.96); }
   100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
 }
 
 @keyframes ci-zspark-1 {
-  0%, 22% { opacity: 0; transform: translate(3px, 3px) scale(0.2); }
-  44% { opacity: 1; transform: translate(-2.5px, -2.5px) scale(1.2); }
+  0%, 20% { opacity: 0; transform: translate(3px, 3px) scale(0.2); }
+  42% { opacity: 1; transform: translate(-2.5px, -2.5px) scale(1.22); }
   78% { opacity: 0.55; transform: translate(-4.5px, -4px) scale(0.7); }
   100% { opacity: 0; transform: translate(-6px, -5.5px) scale(0.1); }
 }
 
 @keyframes ci-zspark-2 {
-  0%, 26% { opacity: 0; transform: translate(-3px, -3px) scale(0.2); }
-  48% { opacity: 1; transform: translate(2.5px, 2.5px) scale(1.15); }
+  0%, 24% { opacity: 0; transform: translate(-3px, -3px) scale(0.2); }
+  46% { opacity: 1; transform: translate(2.5px, 2.5px) scale(1.16); }
   80% { opacity: 0.55; transform: translate(4.5px, 4px) scale(0.7); }
   100% { opacity: 0; transform: translate(6px, 5.5px) scale(0.1); }
 }

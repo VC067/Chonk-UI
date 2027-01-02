@@ -14,7 +14,7 @@ export function Flagged(props: ChonkIconProps): React.JSX.Element {
     >
       <g className="ci-part ci-pennant">
         <path
-          d="M15.5 8.2h21.8c2.65 0 4 3.2 2.15 5.1L34.7 18.2l4.75 4.9c1.85 1.9.5 5.1-2.15 5.1H15.5V8.2Z"
+          d="M13.5 8.2h23.8c2.65 0 4 3.2 2.15 5.1L34.7 18.2l4.75 4.9c1.85 1.9.5 5.1-2.15 5.1H13.5V8.2Z"
           fill="currentColor"
           opacity="0.88"
         />

@@ -17,25 +17,25 @@ export function Notified(props: ChonkIconProps): React.JSX.Element {
       <defs>
         <mask id={maskId}>
           <rect x="0" y="0" width="48" height="48" fill="white" />
-          <g className="ci-part ci-dot">
-            <circle cx="35.5" cy="12" r="8.2" fill="black" />
+          <g className="ci-part ci-dot-cut">
+            <circle cx="37.2" cy="10.8" r="7.2" fill="black" />
           </g>
         </mask>
       </defs>
       <g className="ci-part ci-bell">
         <g className="ci-part ci-clapper">
-          <circle cx="24" cy="37.8" r="5" fill="currentColor" opacity="0.86" />
+          <circle cx="24" cy="38.2" r="4.8" fill="currentColor" opacity="0.86" />
         </g>
         <g mask={`url(#${maskId})`}>
           <circle cx="24" cy="8.2" r="3.4" fill="currentColor" />
           <path
-            d="M24 9.5c-7.5 0-12.5 5.4-12.5 13v5.4c0 1.4-.55 2.75-1.55 3.7l-1.5 1.45A2.75 2.75 0 0 0 10.35 37.8h27.3a2.75 2.75 0 0 0 1.9-4.75l-1.5-1.45a5.1 5.1 0 0 1-1.55-3.7v-5.4c0-7.6-5-13-12.5-13Z"
+            d="M24 9.8c-7.3 0-12.2 5.2-12.2 12.6v5.3c0 1.4-.55 2.75-1.55 3.7l-1.5 1.45A2.75 2.75 0 0 0 10.65 37.6h26.7a2.75 2.75 0 0 0 1.9-4.75l-1.5-1.45a5.1 5.1 0 0 1-1.55-3.7v-5.3c0-7.4-4.9-12.6-12.2-12.6Z"
             fill="currentColor"
           />
         </g>
       </g>
       <g className="ci-part ci-dot">
-        <circle cx="35.5" cy="12" r="5.6" fill="currentColor" />
+        <circle cx="37.2" cy="10.8" r="5" fill="currentColor" />
       </g>
     </ChonkIcon>
   );

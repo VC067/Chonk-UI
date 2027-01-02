@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { ChonkIcon, type ChonkIconProps } from "./ChonkIcon";
 
-export const CAPTURED_DEFAULT_COLOR = "#3B3040";
+export const CAPTURED_DEFAULT_COLOR = "#3B52A0";
 export const CAPTURED_DURATION_MS = 600;
 
 export function Captured(props: ChonkIconProps): React.JSX.Element {
@@ -32,7 +32,7 @@ export function Captured(props: ChonkIconProps): React.JSX.Element {
       </g>
       <g className="ci-part ci-flash">
         <path
-          d="M37.5 6c.9 3.1 1.9 4.1 5 5-3.1.9-4.1 1.9-5 5-.9-3.1-1.9-4.1-5-5 3.1-.9 4.1-1.9 5-5Z"
+          d="M39 4.5c.9 3.1 1.9 4.1 5 5-3.1.9-4.1 1.9-5 5-.9-3.1-1.9-4.1-5-5 3.1-.9 4.1-1.9 5-5Z"
           fill="currentColor"
         />
       </g>

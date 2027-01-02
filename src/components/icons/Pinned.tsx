@@ -22,7 +22,10 @@ export function Pinned(props: ChonkIconProps): React.JSX.Element {
           fill="currentColor"
           opacity="0.92"
         />
-        <rect x="21.1" y="29" width="5.8" height="10.2" rx="2.9" fill="currentColor" />
+        <path
+          d="M21 29h6l-1.45 9.2a1.57 1.57 0 0 1-3.1 0L21 29Z"
+          fill="currentColor"
+        />
       </g>
     </ChonkIcon>
   );

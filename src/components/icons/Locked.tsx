@@ -23,10 +23,11 @@ export function Locked(props: ChonkIconProps): React.JSX.Element {
       </defs>
       <g className="ci-part ci-shackle">
         <path
-          fillRule="evenodd"
-          clipRule="evenodd"
-          d="M24 5.5c-6.9 0-12.5 5.6-12.5 12.5v8.5h6V18a6.5 6.5 0 1 1 13 0v8.5h6V18C36.5 11.1 30.9 5.5 24 5.5Z"
-          fill="currentColor"
+          d="M14.5 23.5V18a9.5 9.5 0 0 1 19 0v8.5"
+          stroke="currentColor"
+          strokeWidth="6"
+          strokeLinecap="round"
+          fill="none"
           opacity="0.88"
         />
       </g>

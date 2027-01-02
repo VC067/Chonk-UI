@@ -30,7 +30,13 @@ export function Searched(props: ChonkIconProps): React.JSX.Element {
           fill="currentColor"
         />
         <g className="ci-part ci-glint">
-          <circle cx="17.2" cy="17.2" r="2.7" fill="currentColor" opacity="0.55" />
+          <path
+            d="M15.8 19.6a5.4 5.4 0 0 1 4.2-4.2"
+            stroke="currentColor"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            fill="none"
+          />
         </g>
       </g>
     </ChonkIcon>

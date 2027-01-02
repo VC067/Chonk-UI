@@ -17,23 +17,23 @@ export function Hidden(props: ChonkIconProps): React.JSX.Element {
       <defs>
         <mask id={maskId}>
           <rect x="0" y="0" width="48" height="48" fill="white" />
-          <circle className="ci-part ci-pupil-hole" cx="24" cy="24" r="7.2" fill="black" />
-          <g className="ci-part ci-slash">
-            <rect
-              x="1.5"
-              y="19.6"
-              width="45"
-              height="8.8"
-              rx="4.4"
-              transform="rotate(38 24 24)"
-              fill="black"
+          <circle cx="24" cy="24" r="7.4" fill="black" />
+          <g className="ci-part ci-slash-cut">
+            <line
+              x1="7.5"
+              y1="7.5"
+              x2="40.5"
+              y2="40.5"
+              stroke="black"
+              strokeWidth="8"
+              strokeLinecap="round"
             />
           </g>
         </mask>
       </defs>
       <g className="ci-part ci-eye" mask={`url(#${maskId})`}>
         <path
-          d="M5.2 26.2a4.6 4.6 0 0 1 0-4.4C9.5 13.4 16.2 9.5 24 9.5s14.5 3.9 18.8 12.3a4.6 4.6 0 0 1 0 4.4C38.5 34.6 31.8 38.5 24 38.5s-14.5-3.9-18.8-12.3Z"
+          d="M4.2 26.2a4.6 4.6 0 0 1 0-4.4C8.9 13.6 15.8 10 24 10s15.1 3.6 19.8 11.8a4.6 4.6 0 0 1 0 4.4C39.1 34.4 32.2 38 24 38s-15.1-3.6-19.8-11.8Z"
           fill="currentColor"
         />
       </g>
@@ -41,14 +41,14 @@ export function Hidden(props: ChonkIconProps): React.JSX.Element {
         <circle cx="24" cy="24" r="4.1" fill="currentColor" />
       </g>
       <g className="ci-part ci-slash">
-        <rect
-          x="3"
-          y="21.4"
-          width="42"
-          height="5.2"
-          rx="2.6"
-          transform="rotate(38 24 24)"
-          fill="currentColor"
+        <line
+          x1="7.5"
+          y1="7.5"
+          x2="40.5"
+          y2="40.5"
+          stroke="currentColor"
+          strokeWidth="4.4"
+          strokeLinecap="round"
         />
       </g>
     </ChonkIcon>

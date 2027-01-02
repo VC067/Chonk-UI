@@ -21,7 +21,8 @@ export function Archived(props: ChonkIconProps): React.JSX.Element {
         </mask>
       </defs>
       <g className="ci-part ci-card">
-        <rect x="14.5" y="11" width="19" height="12" rx="3.5" fill="currentColor" opacity="0.58" />
+        <rect x="15.5" y="12.5" width="17" height="12" rx="3.4" fill="currentColor" opacity="0.62" />
+        <rect x="19" y="16.5" width="10" height="2.6" rx="1.3" fill="var(--ci-inner)" opacity="0.9" />
       </g>
       <g className="ci-part ci-arch-lid">
         <rect x="5" y="9.5" width="38" height="8.5" rx="4.25" fill="currentColor" />

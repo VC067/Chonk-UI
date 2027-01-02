@@ -103,7 +103,7 @@ export default function App(): React.JSX.Element {
             {brand.tagline}
           </h1>
           <p className="mx-auto mt-2.5 max-w-lg text-balance text-[15px] leading-relaxed text-[#6A5761] sm:text-[15.5px]">
-            Two live pieces. Try them out, then copy the files.
+            Three live pieces. Try them out, then copy the files.
           </p>
 
           <button
