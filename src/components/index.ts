@@ -12,3 +12,25 @@ export type { CyberpunkHologramProps } from "./CyberpunkHologram";
 
 export { HoldButton } from "./HoldButton";
 export type { HoldButtonProps, HoldButtonHandle } from "./HoldButton";
+
+export {
+  AsciiDissolve,
+  AsciiFlameButton,
+  AsciiDecode,
+  AsciiOrbit3D,
+} from "./ascii";
+export type {
+  AsciiDissolveProps,
+  AsciiDissolveArtwork,
+  AsciiDissolvePalette,
+  AsciiFlameButtonProps,
+  AsciiFlamePalette,
+  AsciiDecodeProps,
+  AsciiDecodeTrigger,
+  AsciiDecodeDirection,
+  AsciiDecodeElement,
+  AsciiOrbit3DProps,
+  AsciiOrbitShape,
+  AsciiOrbitPalette,
+  AsciiPaletteName,
+} from "./ascii";
