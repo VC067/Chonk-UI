@@ -8,6 +8,7 @@ import {
   hexToRgb,
   lerp,
   mixRgb,
+  smoothstep,
   usePrefersReducedMotion,
 } from "./utils";
 
@@ -96,6 +97,7 @@ interface SamplePoint {
   nx: number;
   ny: number;
   nz: number;
+  tone: number;
 }
 
 /**
@@ -108,8 +110,8 @@ function buildShapeSamples(shape: AsciiOrbitShape): SamplePoint[] {
   if (shape === "torus") {
     const R = 1.05;
     const r = 0.44;
-    const uSteps = 104;
-    const vSteps = 44;
+    const uSteps = 168;
+    const vSteps = 72;
     for (let iu = 0; iu < uSteps; iu++) {
       const u = (iu / uSteps) * Math.PI * 2;
       const cu = Math.cos(u);
@@ -126,6 +128,7 @@ function buildShapeSamples(shape: AsciiOrbitShape): SamplePoint[] {
           nx: cv * cu,
           ny: sv,
           nz: cv * su,
+          tone: 1,
         });
       }
     }
@@ -133,32 +136,33 @@ function buildShapeSamples(shape: AsciiOrbitShape): SamplePoint[] {
   }
 
   if (shape === "sphere") {
-    // Sculpted ribbed orb with crisp latitudinal channels so rotation reads vividly
-    const uSteps = 96;
-    const vSteps = 56;
-    for (let iv = 1; iv < vSteps; iv++) {
+    // Crisp architectural sphere with subtle latitudinal/meridian tonal bands (no jagged silhouette bumps)
+    const uSteps = 144;
+    const vSteps = 88;
+    const rad = 1.18;
+    for (let iv = 0; iv <= vSteps; iv++) {
       const phi = (iv / vSteps) * Math.PI;
       const sp = Math.sin(phi);
       const cp = Math.cos(phi);
-      const ridge = 1 + 0.085 * Math.sin(phi * 12);
-      const slope = 0.085 * 12 * Math.cos(phi * 12) * 0.45;
+      const latBand = Math.sin(phi * 10);
       for (let iu = 0; iu < uSteps; iu++) {
         const theta = (iu / uSteps) * Math.PI * 2;
         const st = Math.sin(theta);
         const ct = Math.cos(theta);
-        const groove = 1 + 0.055 * Math.cos(theta * 8);
-        const rad = 1.18 * ridge * groove;
-        const nx0 = sp * ct;
-        const ny0 = cp + slope * sp * 0.14;
-        const nz0 = sp * st;
-        const nLen = Math.hypot(nx0, ny0, nz0) || 1;
+        const lonBand = Math.cos(theta * 6);
+        const nx = sp * ct;
+        const ny = cp;
+        const nz = sp * st;
+        // Purely tonal surface modulation keeps silhouette perfectly smooth while making rotation unmistakable
+        const tone = 1 + 0.075 * latBand + 0.04 * lonBand * sp;
         points.push({
-          px: rad * sp * ct,
-          py: rad * cp,
-          pz: rad * sp * st,
-          nx: nx0 / nLen,
-          ny: ny0 / nLen,
-          nz: nz0 / nLen,
+          px: rad * nx,
+          py: rad * ny,
+          pz: rad * nz,
+          nx,
+          ny,
+          nz,
+          tone,
         });
       }
     }
@@ -169,8 +173,8 @@ function buildShapeSamples(shape: AsciiOrbitShape): SamplePoint[] {
   const p = 2;
   const q = 3;
   const tubeR = 0.22;
-  const uSteps = 220;
-  const vSteps = 26;
+  const uSteps = 280;
+  const vSteps = 36;
   const eps = 0.001;
 
   const knotCenter = (t: number): Vec3 => {
@@ -215,6 +219,7 @@ function buildShapeSamples(shape: AsciiOrbitShape): SamplePoint[] {
         nx,
         ny,
         nz,
+        tone: 1,
       });
     }
   }
@@ -277,6 +282,14 @@ export function AsciiOrbit3D({
     let lumBuf = new Float32Array(0);
     let specBuf = new Float32Array(0);
     let rimBuf = new Float32Array(0);
+    let depthBuf = new Float32Array(0);
+    let nyBuf = new Float32Array(0);
+    let fillZBuf = new Float32Array(0);
+    let fillLumBuf = new Float32Array(0);
+    let fillSpecBuf = new Float32Array(0);
+    let fillRimBuf = new Float32Array(0);
+    let fillDepthBuf = new Float32Array(0);
+    let fillNyBuf = new Float32Array(0);
 
     let dragging = false;
     let lastPtrX = 0;
@@ -285,6 +298,7 @@ export function AsciiOrbit3D({
     let inView = true;
     let rafId: number | null = null;
     let lastTime = 0;
+    let elapsed = 0;
 
     function measure(): void {
       const rect = container!.getBoundingClientRect();
@@ -312,13 +326,24 @@ export function AsciiOrbit3D({
       lumBuf = new Float32Array(count);
       specBuf = new Float32Array(count);
       rimBuf = new Float32Array(count);
+      depthBuf = new Float32Array(count);
+      nyBuf = new Float32Array(count);
+      fillZBuf = new Float32Array(count);
+      fillLumBuf = new Float32Array(count);
+      fillSpecBuf = new Float32Array(count);
+      fillRimBuf = new Float32Array(count);
+      fillDepthBuf = new Float32Array(count);
+      fillNyBuf = new Float32Array(count);
     }
 
     function renderFrame(dt: number): void {
       if (cols < 4 || rows < 4) return;
       const rot = rotRef.current;
+      if (!reducedMotion) {
+        elapsed += dt;
+      }
 
-      if (!dragging) {
+      if (!dragging && !reducedMotion) {
         rot.idleSince += dt;
         // Inertia coasting with smooth exponential damping
         rot.ry += rot.vy * dt;
@@ -328,10 +353,10 @@ export function AsciiOrbit3D({
         rot.vy *= damping;
 
         // Smoothly resume studio auto-rotation after drag momentum settles
-        if (autoRotate && !reducedMotion) {
+        if (autoRotate) {
           const resumeFactor = clamp01((rot.idleSince - 0.9) / 1.4);
           rot.ry += dt * 0.68 * speed * resumeFactor;
-          rot.rx += Math.sin(performance.now() * 0.00045) * dt * 0.14 * speed * resumeFactor;
+          rot.rx += Math.sin(elapsed * 0.45) * dt * 0.14 * speed * resumeFactor;
         }
       }
 
@@ -344,6 +369,8 @@ export function AsciiOrbit3D({
       lumBuf.fill(0);
       specBuf.fill(0);
       rimBuf.fill(0);
+      depthBuf.fill(0);
+      nyBuf.fill(0);
 
       const cameraZ = 4.95;
       const minPx = Math.min(width, height);
@@ -382,16 +409,75 @@ export function AsciiOrbit3D({
         const ndl = Math.max(0, nx1 * KEY_LIGHT.x + ny2 * KEY_LIGHT.y + nz2 * KEY_LIGHT.z);
         const fill = Math.max(0, nx1 * FILL_LIGHT.x + ny2 * FILL_LIGHT.y + nz2 * FILL_LIGHT.z) * 0.34;
         const ndh = Math.max(0, nx1 * KEY_HALF.x + ny2 * KEY_HALF.y + nz2 * KEY_HALF.z);
-        const spec = Math.pow(ndh, 24);
-        const fresnel = Math.pow(clamp01(1 - Math.abs(nz2)), 2.2) * 0.42;
-
-        // Depth cueing softens back curves naturally
+        const rawSpec = Math.pow(ndh, 24);
         const depthCue = clamp01((z2 + 2.0) / 3.8);
-        const totalLum = clamp01((0.12 + ndl * 0.72 + fill + fresnel * 0.55) * (0.58 + depthCue * 0.46) + spec * 0.35);
+        // Gate specular smoothly by depth & upward-facing normal so underside shadows never pop stray bright pixels
+        const spec = rawSpec * smoothstep(0.28, 0.85, depthCue) * smoothstep(-0.15, 0.45, ny2);
+        const fresnel = Math.pow(clamp01(1 - Math.abs(nz2)), 2.2) * 0.38;
+
+        const totalLum = clamp01(
+          ((0.12 + ndl * 0.72 + fill + fresnel * 0.5) * s.tone) * (0.58 + depthCue * 0.46) + spec * 0.34,
+        );
 
         lumBuf[idx] = totalLum;
         specBuf[idx] = spec;
         rimBuf[idx] = fresnel;
+        depthBuf[idx] = depthCue;
+        nyBuf[idx] = ny2;
+      }
+
+      // 1-pass 4-neighbor hole fill seals rare point-cloud pinholes cleanly inside continuous surfaces
+      fillZBuf.set(zBuf);
+      fillLumBuf.set(lumBuf);
+      fillSpecBuf.set(specBuf);
+      fillRimBuf.set(rimBuf);
+      fillDepthBuf.set(depthBuf);
+      fillNyBuf.set(nyBuf);
+
+      for (let r = 1; r < rows - 1; r++) {
+        const rowOff = r * cols;
+        for (let c = 1; c < cols - 1; c++) {
+          const idx = rowOff + c;
+          if (zBuf[idx] > -900) continue;
+          const n0 = idx - 1;
+          const n1 = idx + 1;
+          const n2 = idx - cols;
+          const n3 = idx + cols;
+          let count = 0;
+          let zSum = 0;
+          let zMin = 999;
+          let zMax = -999;
+          let lSum = 0;
+          let sSum = 0;
+          let rmSum = 0;
+          let dSum = 0;
+          let nySum = 0;
+          const neighbors = [n0, n1, n2, n3];
+          for (let k = 0; k < 4; k++) {
+            const ni = neighbors[k];
+            const nz = zBuf[ni];
+            if (nz <= -900) continue;
+            count++;
+            zSum += nz;
+            if (nz < zMin) zMin = nz;
+            if (nz > zMax) zMax = nz;
+            lSum += lumBuf[ni];
+            sSum += specBuf[ni];
+            rmSum += rimBuf[ni];
+            dSum += depthBuf[ni];
+            nySum += nyBuf[ni];
+          }
+          // Fill only when >= 3 neighbors agree closely in depth (preserves open knot windows!)
+          if (count >= 3 && zMax - zMin < 0.09) {
+            const inv = 1 / count;
+            fillZBuf[idx] = zSum * inv;
+            fillLumBuf[idx] = lSum * inv;
+            fillSpecBuf[idx] = sSum * inv;
+            fillRimBuf[idx] = rmSum * inv;
+            fillDepthBuf[idx] = dSum * inv;
+            fillNyBuf[idx] = nySum * inv;
+          }
+        }
       }
 
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -405,53 +491,67 @@ export function AsciiOrbit3D({
       const gridOffsetX = (width - cols * cellW) * 0.5;
       const gridOffsetY = (height - rows * cellH) * 0.5;
 
-      // Grounded studio elliptical ASCII shadow underneath the floating sculpture
+      // Grounded broad elliptical ASCII studio shadow underneath the floating sculpture
       if (showShadow) {
         const shadowRow = Math.min(rows - 2, Math.round(rows * 0.855));
-        const shadowRadCol = Math.max(5, Math.round((minPx * 0.22) / cellW));
-        const shadowRadRow = Math.max(1.1, 1.55 / Math.max(0.5, charAspect));
-        for (let r = Math.max(0, shadowRow - 2); r <= Math.min(rows - 1, shadowRow + 2); r++) {
+        const shadowRadCol = Math.max(7, Math.round((minPx * 0.29) / cellW));
+        const shadowRadRow = Math.max(1.5, 2.05 / Math.max(0.5, charAspect));
+        for (let r = Math.max(0, shadowRow - 3); r <= Math.min(rows - 1, shadowRow + 3); r++) {
           const dr = (r - shadowRow) / shadowRadRow;
-          for (let c = Math.max(0, Math.floor(centerCol - shadowRadCol)); c <= Math.min(cols - 1, Math.ceil(centerCol + shadowRadCol)); c++) {
+          for (
+            let c = Math.max(0, Math.floor(centerCol - shadowRadCol));
+            c <= Math.min(cols - 1, Math.ceil(centerCol + shadowRadCol));
+            c++
+          ) {
             const idx = r * cols + c;
-            if (zBuf[idx] > -900) continue;
+            if (fillZBuf[idx] > -900) continue;
             const dc = (c - centerCol) / shadowRadCol;
             const dist = Math.hypot(dc, dr);
             if (dist > 1) continue;
-            const fade = Math.pow(1 - dist, 1.65);
-            const ch = fade > 0.58 ? ":" : ".";
+            const fade = Math.pow(1 - dist, 1.55);
+            const ch = fade > 0.68 ? ":" : fade > 0.34 ? "·" : ".";
             const x = gridOffsetX + (c + 0.5) * cellW;
             const y = gridOffsetY + (r + 0.5) * cellH;
-            ctx!.fillStyle = mixRgb(pal.shadow, pal.mid, 0.06, fade * 0.58);
+            ctx!.fillStyle = mixRgb(
+              pal.shadow,
+              pal.mid,
+              palette === "light" ? 0.14 : 0.08,
+              fade * (palette === "light" ? 0.72 : 0.66),
+            );
             ctx!.fillText(ch, x, y);
           }
         }
       }
 
-      // Draw z-buffered ASCII glyphs
+      // Draw z-buffered ASCII glyphs with smooth specular & depth blending
       for (let r = 0; r < rows; r++) {
         const y = gridOffsetY + (r + 0.5) * cellH;
         for (let c = 0; c < cols; c++) {
           const idx = r * cols + c;
-          if (zBuf[idx] <= -900) continue;
+          if (fillZBuf[idx] <= -900) continue;
 
-          const l = lumBuf[idx];
-          const sp = specBuf[idx];
-          const rm = rimBuf[idx];
+          const l = fillLumBuf[idx];
+          const sp = fillSpecBuf[idx];
+          const rm = fillRimBuf[idx];
           const rampIdx = clamp(Math.round(l * lastRampIdx), 1, lastRampIdx);
           const ch = ramp[rampIdx];
           if (ch === " ") continue;
 
           const x = gridOffsetX + (c + 0.5) * cellW;
+          const specMix = smoothstep(0.08, 0.72, sp);
           let color: string;
-          if (sp > 0.28) {
-            color = mixRgb(pal.mid, pal.spec, clamp01((sp - 0.22) * 1.65), 1);
-          } else if (palette === "light") {
+          if (palette === "light") {
             const t = clamp01(l * 1.05);
-            color = mixRgb(pal.low, pal.mid, t, clamp01(0.45 + t * 0.55));
+            const body = mixRgb(pal.low, pal.mid, t, clamp01(0.45 + t * 0.55));
+            color = specMix > 0.02
+              ? mixRgb(pal.mid, pal.spec, specMix, clamp01(0.75 + specMix * 0.25))
+              : body;
           } else {
-            const base = mixRgb(pal.low, pal.mid, clamp01(l * 1.08 + rm * 0.3), clamp01(0.45 + l * 0.58));
-            color = base;
+            const baseMix = clamp01(l * 1.08 + rm * 0.26);
+            const body = mixRgb(pal.low, pal.mid, baseMix, clamp01(0.46 + l * 0.54));
+            color = specMix > 0.02
+              ? mixRgb(pal.mid, pal.spec, specMix, clamp01(0.72 + specMix * 0.28))
+              : body;
           }
           ctx!.fillStyle = color;
           ctx!.fillText(ch, x, y);
@@ -505,7 +605,9 @@ export function AsciiOrbit3D({
         hasInteracted = true;
         onInteractRef.current?.();
       }
-      startLoop();
+      if (!reducedMotion) {
+        startLoop();
+      }
     }
 
     function handlePointerMove(event: PointerEvent): void {
@@ -518,11 +620,14 @@ export function AsciiOrbit3D({
       const sensitivity = 0.0095;
       rotRef.current.ry += dx * sensitivity;
       rotRef.current.rx = clamp(rotRef.current.rx + dy * sensitivity, -1.42, 1.42);
-      rotRef.current.vy = lerp(rotRef.current.vy, dx * sensitivity * 42, 0.45);
-      rotRef.current.vx = lerp(rotRef.current.vx, dy * sensitivity * 42, 0.45);
       rotRef.current.idleSince = 0;
       if (reducedMotion) {
+        rotRef.current.vx = 0;
+        rotRef.current.vy = 0;
         renderFrame(0.016);
+      } else {
+        rotRef.current.vy = lerp(rotRef.current.vy, dx * sensitivity * 42, 0.45);
+        rotRef.current.vx = lerp(rotRef.current.vx, dy * sensitivity * 42, 0.45);
       }
     }
 
@@ -531,7 +636,12 @@ export function AsciiOrbit3D({
       dragging = false;
       rotRef.current.idleSince = 0;
       container!.style.cursor = interactive ? "grab" : "default";
-      if (!reducedMotion) startLoop();
+      if (reducedMotion) {
+        rotRef.current.vx = 0;
+        rotRef.current.vy = 0;
+      } else {
+        startLoop();
+      }
     }
 
     measure();

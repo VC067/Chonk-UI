@@ -211,6 +211,7 @@ export function AsciiFlameButton({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reducedMotion = usePrefersReducedMotion();
+  const redrawRef = useRef<(() => void) | null>(null);
 
   const stateRef = useRef({
     hovered: false,
@@ -227,9 +228,15 @@ export function AsciiFlameButton({
   useEffect(() => {
     stateRef.current.active = active;
     if (active) {
-      stateRef.current.flare = Math.max(stateRef.current.flare, 0.45);
+      stateRef.current.flare = Math.max(stateRef.current.flare, reducedMotion ? 0.35 : 0.45);
     }
-  }, [active]);
+    if (reducedMotion) {
+      stateRef.current.surge = active ? 0.92 : 0;
+      stateRef.current.flare = active ? 0.32 : 0;
+      stateRef.current.sparks = [];
+      redrawRef.current?.();
+    }
+  }, [active, reducedMotion]);
 
   useEffect(() => {
     const button = buttonRef.current;
@@ -241,9 +248,9 @@ export function AsciiFlameButton({
     const pal = FLAME_PALETTES[palette];
     const ramp = charset.length >= 2 ? charset : DEFAULT_ASCII_RAMP;
     const safeIntensity = clamp(intensity, 0.2, 1.6);
-    const padTop = Math.max(66, flameHeight + 18);
-    const padSide = 22;
-    const padBottom = 14;
+    const padTop = Math.max(76, flameHeight + 22);
+    const padSide = 26;
+    const padBottom = 16;
 
     let btnW = 0;
     let btnH = 0;
@@ -300,7 +307,7 @@ export function AsciiFlameButton({
       st.flare = Math.max(0, st.flare - dt * 1.9);
       st.pulseWave = Math.max(0, st.pulseWave - dt * 1.45);
 
-      const energy = clamp((0.56 + st.surge * 0.48 + st.flare * 0.55) * safeIntensity, 0.15, 1.85);
+      const energy = clamp((0.68 + st.surge * 0.48 + st.flare * 0.48) * safeIntensity, 0.2, 1.85);
 
       // Update sparks
       if (!reducedMotion && !disabled) {
@@ -364,79 +371,99 @@ export function AsciiFlameButton({
           drawRoundedRectPath(ctx!, padSide + 1, padTop + 1, btnW - 2, btnH - 2, pillRadius);
           ctx!.clip();
         } else {
-          // Trace outer rect + inner pill into one compound path so evenodd truly punches out the pill
+          // Compound path covering the ENTIRE canvas minus the pill so evenodd cleanly excludes the pill
           ctx!.beginPath();
-          ctx!.rect(0, 0, canvasW, padTop + btnH * 0.5);
+          ctx!.rect(0, 0, canvasW, canvasH);
           traceRoundedRectPath(ctx!, padSide, padTop, btnW, btnH, pillRadius);
           ctx!.clip("evenodd");
         }
 
         const startRow = insidePill ? Math.floor(padTop / cellH) : 0;
-        const endRow = insidePill ? rows : Math.ceil((padTop + btnH * 0.44) / cellH);
-        const tongueReach = clamp(padTop * (0.56 + st.surge * 0.28 + st.flare * 0.22), 34, padTop - 4);
+        const endRow = insidePill ? rows : Math.ceil((padTop + 6) / cellH);
+        const tongueReach = clamp(padTop * (0.64 + st.surge * 0.24 + st.flare * 0.16), 38, padTop - 4);
 
         for (let r = startRow; r < endRow; r++) {
           const y = (r + 0.5) * cellH;
           for (let c = 0; c < cols; c++) {
             const x = (c + 0.5) * cellW;
             const normX = clamp01((x - padSide) / btnW);
-            // Organic multi-peak flame crown profile across button width
+            // Smooth shoulder taper that narrows organically at the pill ends
             const edgeDist = Math.abs(normX - 0.5) * 2;
-            const bell = Math.pow(clamp01(1 - Math.pow(edgeDist, 2.2)), 0.72);
+            const bell = Math.pow(clamp01(1 - Math.pow(edgeDist, 2.0)), 0.85);
             if (bell < 0.05) continue;
 
-            // Curl sway advected upward
-            const curl = Math.sin(y * 0.08 - elapsed * 4.6 + normX * 8.4) * 0.18;
-            const nx = (x - padSide) * 0.048 + curl * 2.2;
-            const ny = (padTop + btnH - y) * 0.064 - elapsed * 2.55;
+            // Curl sway advected upward for crisp flickering flame tongues
+            const curl = Math.sin(y * 0.088 - elapsed * 4.8 + normX * 9.2) * 0.2;
+            const nx = (x - padSide) * 0.056 + curl * 2.1;
+            const ny = (padTop + btnH - y) * 0.068 - elapsed * 2.65;
             const n = fbm2D(nx, ny);
-            const nDetail = fbm2D(nx * 2.05 + 5.1, ny * 1.8 - elapsed * 1.3);
-            const crownMod = 0.8 + 0.24 * Math.sin(normX * Math.PI * 3 - 0.6 + elapsed * 1.4);
-            const turbulence = (n * 0.64 + nDetail * 0.36) * crownMod;
+            const nDetail = fbm2D(nx * 2.15 + 5.1, ny * 1.9 - elapsed * 1.35);
+
+            // Multi-harmonic column-varied tongue heights so silhouette licks upward instead of forming a flat dome
+            const tongueA = 0.55 + 0.45 * Math.sin(normX * Math.PI * 5.0 - 0.7 + elapsed * 1.9);
+            const tongueB = 0.62 + 0.38 * Math.sin(normX * Math.PI * 9.0 + 1.3 - elapsed * 2.7);
+            const tongueNoise = 0.52 + 0.78 * fbm2D(normX * 7.5 + 1.8, -elapsed * 1.15);
+            const localReach = tongueReach * clamp(0.42 + 0.62 * (tongueA * 0.52 + tongueB * 0.28 + tongueNoise * 0.2), 0.32, 1.12) * (0.48 + 0.52 * bell);
+
+            const turbulence = n * 0.62 + nDetail * 0.38;
 
             let heat = 0;
             if (insidePill) {
               const distFromBottom = clamp01((padTop + btnH - y) / btnH);
-              const baseHeat = smoothstep(0.95, 0.0, distFromBottom) * 0.45;
-              const rimHeat = smoothstep(0.56, 1.0, distFromBottom) * 0.72;
+              const baseHeat = smoothstep(0.95, 0.0, distFromBottom) * 0.42;
+              const rimHeat = smoothstep(0.58, 1.0, distFromBottom) * 0.74;
               const pulseBoost =
                 st.pulseWave > 0.01
-                  ? Math.max(0, 1 - Math.abs(normX - 0.5) * 1.75 - (1 - st.pulseWave) * 0.65) * 0.42 * st.pulseWave
+                  ? Math.max(0, 1 - Math.abs(normX - 0.5) * 1.75 - (1 - st.pulseWave) * 0.65) * 0.38 * st.pulseWave
                   : 0;
-              heat = ((baseHeat + rimHeat) * (0.48 + turbulence * 0.96) * energy + pulseBoost) * bell;
+              // Gently calm the interior center horizontally behind the button label
+              const centerQuiet =
+                smoothstep(0.1, 0.3, normX) *
+                smoothstep(0.9, 0.7, normX) *
+                smoothstep(0.12, 0.34, distFromBottom) *
+                smoothstep(0.86, 0.62, distFromBottom);
+              heat = ((baseHeat + rimHeat) * (0.44 + turbulence * 0.92) * energy + pulseBoost) * bell;
+              heat *= lerp(1, palette === "ink" ? 0.16 : 0.28, centerQuiet);
             } else {
-              // Vivid rising ASCII flame tongues above the pill's upper rim
-              const heightAbove = (padTop + 6 - y) / tongueReach;
-              if (heightAbove > 1.02) continue;
-              const verticalFade = Math.pow(clamp01(1 - heightAbove), 1.15);
-              heat = verticalFade * (0.34 + turbulence * 1.45 - heightAbove * 0.55) * bell * energy;
+              // Strictly above the top pill edge — skip anything below padTop + 6
+              const heightAbove = (padTop + 6 - y) / localReach;
+              if (heightAbove < 0 || heightAbove > 1.0) continue;
+              const verticalFade = Math.pow(clamp01(1 - heightAbove), 1.55);
+              heat = verticalFade * (0.42 + turbulence * 1.28) * bell * energy;
+              // Crisp flickering taper at the very tips
+              if (heightAbove > 0.55) {
+                heat *= smoothstep(1.0, 0.52, heightAbove) * (0.72 + nDetail * 0.58);
+              }
             }
 
-            if (heat < 0.1) continue;
+            if (heat < 0.12) continue;
 
-            const idx = clamp(Math.round(clamp01(heat * 0.96) * lastRampIdx), 1, lastRampIdx);
+            const idx = clamp(Math.round(clamp01(heat * 0.94) * lastRampIdx), 1, lastRampIdx);
             const ch = ramp[idx];
             if (ch === " ") continue;
 
             const rgb = sampleFlameColor(insidePill ? pal.stops : pal.exteriorStops, heat);
-            const alpha = clamp01(smoothstep(0.08, 0.42, heat) * (insidePill ? 0.92 : 0.98));
+            const alpha = clamp01(smoothstep(0.1, 0.44, heat) * (insidePill ? 0.9 : 0.96));
             ctx!.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha.toFixed(3)})`;
             ctx!.fillText(ch, x, y + 0.5);
           }
         }
 
-        // Soft center scrim inside the pill guarantees crisp label legibility on every palette
+        // Wide pill-shaped center scrim keeps "Ship it" / "Ignited" razor-legible on Ember, Gold, and Ink
         if (insidePill) {
           ctx!.save();
+          const scrimRx = btnW * 0.48;
+          const scrimRy = btnH * 0.62;
           ctx!.translate(padSide + btnW * 0.5, padTop + btnH * 0.52);
-          ctx!.scale(1, (btnH * 0.68) / Math.max(1, btnW * 0.42));
-          const scrim = ctx!.createRadialGradient(0, 0, 2, 0, 0, btnW * 0.42);
-          scrim.addColorStop(0, mixRgb(pal.scrimRgb, pal.scrimRgb, 0, palette === "ink" ? 0.94 : 0.86));
-          scrim.addColorStop(0.55, mixRgb(pal.scrimRgb, pal.scrimRgb, 0, palette === "ink" ? 0.72 : 0.52));
+          ctx!.scale(1, scrimRy / Math.max(1, scrimRx));
+          const scrim = ctx!.createRadialGradient(0, 0, Math.max(2, scrimRx * 0.18), 0, 0, scrimRx);
+          scrim.addColorStop(0, mixRgb(pal.scrimRgb, pal.scrimRgb, 0, palette === "ink" ? 0.98 : 0.94));
+          scrim.addColorStop(0.58, mixRgb(pal.scrimRgb, pal.scrimRgb, 0, palette === "ink" ? 0.88 : 0.78));
+          scrim.addColorStop(0.84, mixRgb(pal.scrimRgb, pal.scrimRgb, 0, palette === "ink" ? 0.45 : 0.34));
           scrim.addColorStop(1, mixRgb(pal.scrimRgb, pal.scrimRgb, 0, 0));
           ctx!.fillStyle = scrim;
           ctx!.beginPath();
-          ctx!.arc(0, 0, btnW * 0.42, 0, Math.PI * 2);
+          ctx!.arc(0, 0, scrimRx, 0, Math.PI * 2);
           ctx!.fill();
           ctx!.restore();
         }
@@ -446,14 +473,16 @@ export function AsciiFlameButton({
       drawAsciiField(false);
       drawAsciiField(true);
 
-      // Rising ember sparks
-      ctx!.font = getMonoFont(11, 700);
-      for (let i = 0; i < st.sparks.length; i++) {
-        const sp = st.sparks[i];
-        const t = sp.life / sp.maxLife;
-        const alpha = Math.sin(clamp01(t) * Math.PI) * 0.95;
-        ctx!.fillStyle = mixRgb(pal.sparkColor, pal.exteriorStops[2], t * 0.5, alpha);
-        ctx!.fillText(sp.glyph, sp.x, sp.y);
+      // Rising ember sparks (omitted completely under prefers-reduced-motion)
+      if (!reducedMotion) {
+        ctx!.font = getMonoFont(11, 700);
+        for (let i = 0; i < st.sparks.length; i++) {
+          const sp = st.sparks[i];
+          const t = sp.life / sp.maxLife;
+          const alpha = Math.sin(clamp01(t) * Math.PI) * 0.95;
+          ctx!.fillStyle = mixRgb(pal.sparkColor, pal.exteriorStops[2], t * 0.5, alpha);
+          ctx!.fillText(sp.glyph, sp.x, sp.y);
+        }
       }
     }
 
@@ -481,11 +510,16 @@ export function AsciiFlameButton({
     }
 
     measure();
-    // Seed a couple of tasteful sparks for initial frame (and reduced motion snapshot)
-    stateRef.current.sparks = [
-      { x: padSide + btnW * 0.28, y: padTop - 16, vx: 0, vy: -22, life: 0.2, maxLife: 0.7, glyph: "·" },
-      { x: padSide + btnW * 0.68, y: padTop - 22, vx: 0, vy: -25, life: 0.3, maxLife: 0.8, glyph: "*" },
-    ];
+    redrawRef.current = () => renderFrame(0);
+    // Keep reduced-motion snapshots spark-free; live mode starts with two subtle drifting sparks
+    if (reducedMotion) {
+      stateRef.current.sparks = [];
+    } else {
+      stateRef.current.sparks = [
+        { x: padSide + btnW * 0.28, y: padTop - 16, vx: 0, vy: -22, life: 0.2, maxLife: 0.7, glyph: "·" },
+        { x: padSide + btnW * 0.68, y: padTop - 22, vx: 0, vy: -25, life: 0.3, maxLife: 0.8, glyph: "*" },
+      ];
+    }
     renderFrame(0.016);
 
     if (!reducedMotion) {
@@ -511,14 +545,18 @@ export function AsciiFlameButton({
     // Expose a subtle burst helper on click via dataset event listener
     const handleClickFlare = () => {
       if (disabled) return;
-      stateRef.current.flare = 1.0;
-      stateRef.current.pulseWave = 1.0;
-      emitBurst(10, 1.35);
-      if (reducedMotion) renderFrame(0.016);
+      stateRef.current.flare = reducedMotion ? 0.45 : 1.0;
+      stateRef.current.pulseWave = reducedMotion ? 0 : 1.0;
+      if (!reducedMotion) {
+        emitBurst(10, 1.35);
+      } else {
+        renderFrame(0);
+      }
     };
     button.addEventListener("click", handleClickFlare);
 
     return () => {
+      redrawRef.current = null;
       stopLoop();
       ro.disconnect();
       io?.disconnect();

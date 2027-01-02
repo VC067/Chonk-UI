@@ -109,7 +109,7 @@ function CardFooter({
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3 px-2 pt-3">
+      <div className="flex items-center justify-between gap-3 px-2 pt-2.5">
         <h3 id={titleId} className="text-[15px] font-semibold tracking-tight text-[#2A1B24]">
           {title}
         </h3>
@@ -262,7 +262,7 @@ export function AsciiStage(): React.JSX.Element {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-5">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-5">
         {/* 1. AsciiDissolve */}
         <article
           id="ascii-dissolve"
@@ -384,7 +384,7 @@ export function AsciiStage(): React.JSX.Element {
         >
           <div className="flex min-h-[340px] flex-1 flex-col justify-between rounded-[28px] bg-[#F3F0EC] p-4 sm:p-5">
             <div
-              className={`flex flex-1 flex-col items-center justify-center rounded-[20px] px-6 py-16 transition-colors duration-200 ${
+              className={`flex flex-1 flex-col items-center justify-center rounded-[20px] px-6 pb-16 pt-24 transition-colors duration-200 ${
                 flamePalette === "ink"
                   ? "bg-[#FFFCF7]"
                   : "bg-[#FBF6F0]"
@@ -394,7 +394,7 @@ export function AsciiStage(): React.JSX.Element {
                 palette={flamePalette}
                 active={flameStoked}
                 intensity={flameStoked ? 1.25 : 1}
-                flameHeight={52}
+                flameHeight={60}
                 onClick={handleFlameClick}
                 className="min-w-[168px]"
               >

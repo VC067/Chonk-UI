@@ -78,6 +78,36 @@ const PALETTES: Record<AsciiDissolvePalette, PaletteSpec> = {
   },
 };
 
+let cachedGrainCanvas: HTMLCanvasElement | null = null;
+
+/** Generates a single reusable 128×128 studio film-grain tile (zero per-resize hash loops). */
+function getGrainCanvas(): HTMLCanvasElement | null {
+  if (typeof document === "undefined") return null;
+  if (cachedGrainCanvas) return cachedGrainCanvas;
+  const size = 128;
+  const tile = document.createElement("canvas");
+  tile.width = size;
+  tile.height = size;
+  const tCtx = tile.getContext("2d");
+  if (!tCtx) return null;
+  const img = tCtx.createImageData(size, size);
+  const d = img.data;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const i = (y * size + x) * 4;
+      const g = hash2D(x * 0.73 + 1.9, y * 0.79 + 4.3);
+      const bright = g >= 0.5 ? 255 : 18;
+      d[i] = bright;
+      d[i + 1] = bright;
+      d[i + 2] = bright;
+      d[i + 3] = Math.round(Math.abs(g - 0.5) * 28);
+    }
+  }
+  tCtx.putImageData(img, 0, 0);
+  cachedGrainCanvas = tile;
+  return tile;
+}
+
 function drawCoverImage(
   ctx: CanvasRenderingContext2D,
   source: CanvasImageSource,
@@ -437,18 +467,18 @@ function renderProceduralArtwork(
   ctx.lineTo(width - tickPad, height - tickPad - tickLen);
   ctx.stroke();
 
-  // Gentle studio film grain so the dissolved characters have rich luminance steps
-  const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  const d = img.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const px = (i >> 2) % canvas.width;
-    const py = ((i >> 2) / canvas.width) | 0;
-    const grain = (hash2D(px * 0.7, py * 0.7) - 0.5) * 9;
-    d[i] = clamp(d[i] + grain, 0, 255);
-    d[i + 1] = clamp(d[i + 1] + grain, 0, 255);
-    d[i + 2] = clamp(d[i + 2] + grain, 0, 255);
+  // Tiled subtle studio film grain using a pre-generated 128×128 pattern (fast on resize)
+  const grainTile = getGrainCanvas();
+  if (grainTile) {
+    const pattern = ctx.createPattern(grainTile, "repeat");
+    if (pattern) {
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = pattern;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    }
   }
-  ctx.putImageData(img, 0, 0);
 }
 
 export function AsciiDissolve({
@@ -483,10 +513,17 @@ export function AsciiDissolve({
     const safeCellSize = clamp(cellSize, 7, 22);
     const safeRadius = Math.max(28, radius);
 
-    // Offscreen crisp artwork canvas & tiny grid sample canvas
+    // Offscreen crisp artwork canvas, grid sample canvas, and continuous feathered mask canvases
     const artCanvas = document.createElement("canvas");
     const sampleCanvas = document.createElement("canvas");
     const sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
+    const maskCanvas = document.createElement("canvas");
+    const maskCtx = maskCanvas.getContext("2d");
+    const veilCanvas = document.createElement("canvas");
+    const veilCtx = veilCanvas.getContext("2d");
+    let maskImageData: ImageData | null = null;
+    let maskAlphaBuf = new Float32Array(0);
+    let maskBlurBuf = new Float32Array(0);
 
     let width = 0;
     let height = 0;
@@ -558,8 +595,26 @@ export function AsciiDissolve({
       if (!sampleCtx || cols <= 0 || rows <= 0) return;
       sampleCanvas.width = cols;
       sampleCanvas.height = rows;
+      sampleCtx.clearRect(0, 0, cols, rows);
       sampleCtx.drawImage(artCanvas, 0, 0, cols, rows);
-      const data = sampleCtx.getImageData(0, 0, cols, rows).data;
+
+      let data: Uint8ClampedArray;
+      try {
+        data = sampleCtx.getImageData(0, 0, cols, rows).data;
+      } catch {
+        // Cross-origin tainted canvas: gracefully fall back to the built-in procedural artwork
+        loadedImage = null;
+        renderProceduralArtwork(
+          artCanvas,
+          Math.max(1, Math.round(width * dpr)),
+          Math.max(1, Math.round(height * dpr)),
+          artwork,
+          palette,
+        );
+        sampleCtx.clearRect(0, 0, cols, rows);
+        sampleCtx.drawImage(artCanvas, 0, 0, cols, rows);
+        data = sampleCtx.getImageData(0, 0, cols, rows).data;
+      }
 
       const count = cols * rows;
       if (lum.length !== count) {
@@ -573,6 +628,11 @@ export function AsciiDissolve({
         offsetY = new Float32Array(count);
         velX = new Float32Array(count);
         velY = new Float32Array(count);
+        maskAlphaBuf = new Float32Array(count);
+        maskBlurBuf = new Float32Array(count);
+        maskCanvas.width = cols;
+        maskCanvas.height = rows;
+        maskImageData = maskCtx ? maskCtx.createImageData(cols, rows) : null;
       }
 
       for (let r = 0; r < rows; r++) {
@@ -602,6 +662,10 @@ export function AsciiDissolve({
       canvas!.height = Math.max(1, Math.round(height * dpr));
       canvas!.style.width = `${width}px`;
       canvas!.style.height = `${height}px`;
+
+      // Half-resolution veil buffer keeps feathered mask compositing silky and fast
+      veilCanvas.width = Math.max(1, Math.round(width * 0.5));
+      veilCanvas.height = Math.max(1, Math.round(height * 0.5));
 
       fontSize = safeCellSize;
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -696,9 +760,79 @@ export function AsciiDissolve({
       ctx!.fillRect(0, 0, width, height);
       ctx!.drawImage(artCanvas, 0, 0, width, height);
 
-      // 3. Draw dissolved ASCII matrix cells on top
+      // 3. Draw continuous feathered knock-out veil (ZERO per-cell rects, ZERO 1px grid seams)
       if (reducedMotion && !pointer.active) {
         return false;
+      }
+
+      const drawContinuousVeil = () => {
+        if (!maskCtx || !veilCtx || !maskImageData) return false;
+        let maxMask = 0;
+
+        for (let r = 0; r < rows; r++) {
+          const baseY = (r + 0.5) * cellH;
+          for (let c = 0; c < cols; c++) {
+            const i = r * cols + c;
+            let e = energy[i];
+            if (reducedMotion && pointer.active) {
+              const dx = (c + 0.5) * cellW - pointer.x;
+              const dy = baseY - pointer.y;
+              const dist = Math.hypot(dx, dy);
+              e = smoothstep(effectiveRadius, effectiveRadius * 0.25, dist);
+              if (e > 0.02) activeCells++;
+            }
+            const a = smoothstep(0.06, 0.72, e);
+            maskAlphaBuf[i] = a;
+            if (a > maxMask) maxMask = a;
+          }
+        }
+
+        if (maxMask <= 0.01) return false;
+
+        // Separable soft neighborhood blur eliminates cell stepping so the dissolve melts smoothly
+        const md = maskImageData.data;
+        for (let r = 0; r < rows; r++) {
+          const rPrev = Math.max(0, r - 1) * cols;
+          const rCurr = r * cols;
+          const rNext = Math.min(rows - 1, r + 1) * cols;
+          for (let c = 0; c < cols; c++) {
+            const cPrev = Math.max(0, c - 1);
+            const cNext = Math.min(cols - 1, c + 1);
+            const val =
+              (maskAlphaBuf[rCurr + c] * 4 +
+                (maskAlphaBuf[rCurr + cPrev] + maskAlphaBuf[rCurr + cNext] + maskAlphaBuf[rPrev + c] + maskAlphaBuf[rNext + c]) * 2 +
+                (maskAlphaBuf[rPrev + cPrev] + maskAlphaBuf[rPrev + cNext] + maskAlphaBuf[rNext + cPrev] + maskAlphaBuf[rNext + cNext])) /
+              16;
+            maskBlurBuf[rCurr + c] = val;
+            const p = (rCurr + c) * 4;
+            md[p] = 255;
+            md[p + 1] = 255;
+            md[p + 2] = 255;
+            md[p + 3] = Math.round(clamp01(val * 1.12) * 255);
+          }
+        }
+
+        maskCtx.putImageData(maskImageData, 0, 0);
+
+        veilCtx.globalCompositeOperation = "source-over";
+        veilCtx.clearRect(0, 0, veilCanvas.width, veilCanvas.height);
+        veilCtx.imageSmoothingEnabled = true;
+        veilCtx.imageSmoothingQuality = "high";
+        veilCtx.drawImage(maskCanvas, 0, 0, veilCanvas.width, veilCanvas.height);
+        veilCtx.globalCompositeOperation = "source-in";
+        veilCtx.fillStyle = pal.bg;
+        veilCtx.fillRect(0, 0, veilCanvas.width, veilCanvas.height);
+        veilCtx.globalCompositeOperation = "source-over";
+
+        ctx!.imageSmoothingEnabled = true;
+        ctx!.imageSmoothingQuality = "high";
+        ctx!.drawImage(veilCanvas, 0, 0, width, height);
+        return true;
+      };
+
+      const hasMask = drawContinuousVeil();
+      if (!hasMask) {
+        return pointer.active || activeCells > 0;
       }
 
       ctx!.font = getMonoFont(fontSize, 600);
@@ -709,39 +843,22 @@ export function AsciiDissolve({
 
       for (let r = 0; r < rows; r++) {
         const baseY = (r + 0.5) * cellH;
-        const y0 = Math.floor(r * cellH);
-        const y1 = Math.ceil((r + 1) * cellH);
         for (let c = 0; c < cols; c++) {
           const i = r * cols + c;
-          let e = energy[i];
+          const e = reducedMotion && pointer.active
+            ? smoothstep(effectiveRadius, effectiveRadius * 0.25, Math.hypot((c + 0.5) * cellW - pointer.x, baseY - pointer.y))
+            : energy[i];
 
-          // Reduced motion shows a clean, instant static circular dissolve around pointer
-          if (reducedMotion && pointer.active) {
-            const dx = (c + 0.5) * cellW - pointer.x;
-            const dy = baseY - pointer.y;
-            const dist = Math.hypot(dx, dy);
-            e = smoothstep(effectiveRadius, effectiveRadius * 0.3, dist);
-            if (e > 0.02) activeCells++;
-          }
-
-          if (e <= 0.03) continue;
+          if (e <= 0.035) continue;
 
           const baseX = (c + 0.5) * cellW;
-          const x0 = Math.floor(c * cellW);
-          const x1 = Math.ceil((c + 1) * cellW);
           const ox = reducedMotion ? 0 : offsetX[i];
           const oy = reducedMotion ? 0 : offsetY[i];
-
-          // Soft background knock-out only where dissolve is well underway so the edge melts cleanly
-          const maskAlpha = smoothstep(0.18, 0.72, e);
-          if (maskAlpha > 0.01) {
-            ctx!.fillStyle = mixRgb(pal.bgRgb, pal.bgRgb, 0, maskAlpha);
-            ctx!.fillRect(x0, y0, x1 - x0, y1 - y0);
-          }
+          const maskAlpha = maskBlurBuf[i];
 
           // Tiny optical matrix dot in sparse areas
           const cellLum = lum[i];
-          if (cellLum < 0.14 && maskAlpha > 0.42) {
+          if (cellLum < 0.14 && maskAlpha > 0.45) {
             ctx!.fillStyle = pal.dot;
             ctx!.fillRect(baseX - 0.75, baseY - 0.75, 1.5, 1.5);
           }
@@ -770,7 +887,7 @@ export function AsciiDissolve({
             lerp(targetTone[1], artRgb[1], palette === "light" ? 0.2 : 0.34),
             lerp(targetTone[2], artRgb[2], palette === "light" ? 0.2 : 0.34),
           ];
-          ctx!.fillStyle = mixRgb(baseInk, pal.accent, rimFactor, clamp01(smoothstep(0.03, 0.34, e) * 1.04));
+          ctx!.fillStyle = mixRgb(baseInk, pal.accent, rimFactor, clamp01(smoothstep(0.04, 0.38, e) * 1.04));
           ctx!.fillText(ch, baseX + ox, baseY + oy + 0.5);
         }
       }
@@ -891,7 +1008,20 @@ export function AsciiDissolve({
       typeof IntersectionObserver !== "undefined"
         ? new IntersectionObserver((entries) => {
             inView = entries.some((entry) => entry.isIntersecting);
-            if (!inView) stopLoop();
+            if (!inView) {
+              stopLoop();
+            } else if (!reducedMotion) {
+              let hasMotion = pointer.active;
+              if (!hasMotion) {
+                for (let i = 0; i < energy.length; i++) {
+                  if (energy[i] > 0 || Math.abs(velX[i]) > 0.05 || Math.abs(velY[i]) > 0.05) {
+                    hasMotion = true;
+                    break;
+                  }
+                }
+              }
+              if (hasMotion) startLoop();
+            }
           })
         : null;
     io?.observe(container);

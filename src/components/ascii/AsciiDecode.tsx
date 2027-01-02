@@ -32,7 +32,7 @@ export interface AsciiDecodeProps {
   onComplete?: () => void;
 }
 
-const DEFAULT_DECODE_CHARSET = "·:;-~=+*/\\#%@01";
+const DEFAULT_DECODE_CHARSET = "·:;-~=+*#%01";
 
 function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - t, 3);
@@ -114,7 +114,7 @@ export function AsciiDecode({
     for (let i = 0; i < chars.length; i++) {
       const span = spansRef.current[i];
       if (!span) continue;
-      span.textContent = chars[i] === " " ? "\u00A0" : chars[i];
+      span.textContent = chars[i];
       span.style.color = "";
       span.style.opacity = "";
     }
@@ -148,7 +148,7 @@ export function AsciiDecode({
         const target = chars[i];
 
         if (target === " " || target === "\n") {
-          span.textContent = target === " " ? "\u00A0" : "\n";
+          span.textContent = target;
           span.style.color = "";
           span.style.opacity = "";
           continue;
@@ -156,13 +156,12 @@ export function AsciiDecode({
 
         const localElapsed = elapsed - delays[i];
         if (localElapsed <= 0) {
-          // Pre-wave whisper glyph for crisp optical anticipation
+          // Uniform subtle placeholder keeps word cadence legible during Center & Scatter waves
           if (lastStep[i] !== -2) {
             lastStep[i] = -2;
-            const ghost = i % 3 === 0 ? "·" : "\u00A0";
-            span.textContent = ghost;
+            span.textContent = "·";
             span.style.color = "";
-            span.style.opacity = "0.28";
+            span.style.opacity = "0.2";
           }
           continue;
         }
@@ -183,7 +182,7 @@ export function AsciiDecode({
         const stepBucket = Math.floor(eased * 10);
         if (stepBucket !== lastStep[i]) {
           lastStep[i] = stepBucket;
-          // Weighted optical ramp: sparse early → denser mid → crisp final hint
+          // Weighted optical ramp: sparse early → balanced mid → crisp final lock
           const bias = Math.sin(rawT * Math.PI * 0.85);
           const jitter = hash2D(i * 1.93 + stepBucket * 4.71, rawT * 9.3);
           const rampPos = clamp01(bias * 0.55 + jitter * 0.45);
@@ -191,16 +190,16 @@ export function AsciiDecode({
           span.textContent = glyph;
         }
 
-        // Leading-edge ember/coral highlight fades smoothly into final text ink
-        if (rawT > 0.16 && rawT < 0.88) {
-          span.style.color = accentColor;
-          span.style.opacity = (0.72 + Math.sin(rawT * Math.PI) * 0.28).toFixed(2);
-        } else if (rawT <= 0.16) {
-          span.style.color = "";
-          span.style.opacity = (0.4 + rawT * 2.1).toFixed(2);
+        // Smoothly ramp accent highlight in and ease it back into inherited ink (no abrupt snap)
+        const fadeIn = clamp01(rawT / 0.22);
+        const fadeOut = 1 - clamp01((rawT - 0.52) / 0.48);
+        const accentPct = Math.round(fadeIn * fadeOut * 100);
+        if (accentPct > 1) {
+          span.style.color = `color-mix(in srgb, ${accentColor} ${accentPct}%, currentColor)`;
+          span.style.opacity = (0.58 + fadeIn * 0.34).toFixed(2);
         } else {
           span.style.color = "";
-          span.style.opacity = "1";
+          span.style.opacity = (0.58 + clamp01(rawT * 1.8) * 0.42).toFixed(2);
         }
       }
 
@@ -234,13 +233,25 @@ export function AsciiDecode({
   if (trigger === "hover") {
     interactiveProps.onPointerEnter = () => startDecode();
   } else if (trigger === "click") {
+    interactiveProps.role = "button";
+    interactiveProps.tabIndex = 0;
     interactiveProps.onClick = () => startDecode();
+    interactiveProps.onKeyDown = (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        startDecode();
+      }
+    };
   }
 
   return (
     <Tag
       style={style}
-      className={`font-mono ${trigger === "click" ? "cursor-pointer select-none" : ""} ${className}`}
+      className={`font-mono ${
+        trigger === "click"
+          ? "cursor-pointer select-none rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C94F38]"
+          : ""
+      } ${className}`}
       {...interactiveProps}
     >
       <span className="sr-only">{text}</span>
