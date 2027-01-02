@@ -16,10 +16,32 @@ export function Zapped(props: ChonkIconProps): React.JSX.Element {
       durationMs={ZAPPED_DURATION_MS}
     >
       <g className="ci-part ci-zspark ci-zspark--1">
-        <circle cx="9.5" cy="14" r="2.6" fill="currentColor" />
+        <rect
+          x="5.8"
+          y="11.4"
+          width="9"
+          height="3.6"
+          rx="1.8"
+          transform="rotate(45 10.3 13.2)"
+          fill="currentColor"
+        />
       </g>
       <g className="ci-part ci-zspark ci-zspark--2">
-        <circle cx="38.5" cy="34" r="2.4" fill="currentColor" />
+        <rect
+          x="33.2"
+          y="33"
+          width="9"
+          height="3.6"
+          rx="1.8"
+          transform="rotate(45 37.7 34.8)"
+          fill="currentColor"
+        />
+      </g>
+      <g className="ci-part ci-zspark ci-zspark--3">
+        <path
+          d="M38.5 7.5c.7 2.2 1.5 3 3.7 3.7-2.2.7-3 1.5-3.7 3.7-.7-2.2-1.5-3-3.7-3.7 2.2-.7 3-1.5 3.7-3.7Z"
+          fill="currentColor"
+        />
       </g>
       <g className="ci-part ci-bolt">
         <path d={ZAP_PATH} fill="currentColor" />

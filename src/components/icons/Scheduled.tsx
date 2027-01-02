@@ -16,10 +16,10 @@ export function Scheduled(props: ChonkIconProps): React.JSX.Element {
       <defs>
         <mask id={maskId}>
           <rect x="0" y="0" width="48" height="48" fill="white" />
-          <rect x="6" y="18" width="36" height="3.4" fill="black" />
-          <circle cx="15.5" cy="31" r="2.7" fill="black" />
-          <circle cx="24" cy="31" r="2.7" fill="black" />
-          <circle cx="32.5" cy="31" r="4.8" fill="black" />
+          <rect x="6" y="17.6" width="36" height="4.2" fill="black" />
+          <circle cx="15" cy="31" r="2.1" fill="black" opacity="0.75" />
+          <circle cx="22.8" cy="31" r="2.1" fill="black" opacity="0.75" />
+          <rect x="27.4" y="26.2" width="9.8" height="9.8" rx="3.4" fill="black" />
         </mask>
       </defs>
       <g className="ci-part ci-cal-tabs">
@@ -31,7 +31,7 @@ export function Scheduled(props: ChonkIconProps): React.JSX.Element {
           <rect x="6" y="10.5" width="36" height="31.5" rx="7.6" fill="currentColor" />
         </g>
         <g className="ci-part ci-cal-dot">
-          <circle cx="32.5" cy="31" r="2.9" fill="currentColor" />
+          <rect x="28.5" y="27.3" width="7.6" height="7.6" rx="2.7" fill="currentColor" />
         </g>
       </g>
     </ChonkIcon>

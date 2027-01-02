@@ -21,7 +21,7 @@ export function Deleted(props: ChonkIconProps): React.JSX.Element {
         </mask>
       </defs>
       <g className="ci-part ci-scrap">
-        <rect x="20.5" y="13.5" width="7" height="7" rx="2.4" fill="currentColor" opacity="0.72" />
+        <rect x="19.8" y="13" width="8.4" height="8.4" rx="2.6" fill="currentColor" opacity="0.8" />
       </g>
       <g className="ci-part ci-lid">
         <rect x="17.5" y="5.5" width="13" height="7.5" rx="3.75" fill="currentColor" opacity="0.88" />

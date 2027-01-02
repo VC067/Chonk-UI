@@ -42,7 +42,6 @@ function IconTile({ entry, active, playCount, onPlay }: IconTileProps): React.JS
           animate={playCount}
           onClick={onPlay}
           aria-label={`Play ${entry.label} icon animation`}
-          aria-pressed={active}
         />
       </div>
 
@@ -60,7 +59,7 @@ function IconTile({ entry, active, playCount, onPlay }: IconTileProps): React.JS
           type="button"
           onClick={handleCopy}
           aria-label={copied ? `Copied ${entry.label} code snippet` : `Copy ${entry.label} code snippet`}
-          className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#FFFCF7] px-2 text-[11px] font-medium text-[#2A1B24] shadow-[0_1px_2px_rgba(42,27,36,0.08)] transition hover:bg-white active:scale-95 sm:px-2.5 sm:text-[11.5px]"
+          className="relative inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#FFFCF7] px-2 text-[11px] font-medium text-[#2A1B24] shadow-[0_1px_2px_rgba(42,27,36,0.08)] transition after:absolute after:-inset-x-1 after:-inset-y-2 after:content-[''] hover:bg-white active:scale-95 sm:px-2.5 sm:text-[11.5px]"
         >
           {copied ? (
             <>
@@ -164,7 +163,7 @@ export function IconsStage(): React.JSX.Element {
               type="button"
               onClick={handleReset}
               aria-label="Reset all icons to resting gray"
-              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-[#F3F0EC] px-3 text-[12.5px] font-medium text-[#2A1B24] transition hover:bg-[#EAE5DF] active:scale-95"
+              className="relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-[#F3F0EC] px-3 text-[12.5px] font-medium text-[#2A1B24] transition after:absolute after:-inset-x-1 after:-inset-y-2 after:content-[''] hover:bg-[#EAE5DF] active:scale-95"
             >
               <RotateCcw size={13} aria-hidden="true" />
               Reset
@@ -174,7 +173,7 @@ export function IconsStage(): React.JSX.Element {
             type="button"
             onClick={handlePlayAll}
             aria-label="Play all thirty-two icon animations"
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-[#2A1B24] px-3.5 text-[12.5px] font-medium text-[#FFFCF7] transition hover:bg-[#3B2834] active:scale-95"
+            className="relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-[#2A1B24] px-3.5 text-[12.5px] font-medium text-[#FFFCF7] transition after:absolute after:-inset-x-1 after:-inset-y-2 after:content-[''] hover:bg-[#3B2834] active:scale-95"
           >
             <Play size={12} fill="currentColor" aria-hidden="true" />
             Play all

@@ -1,7 +1,7 @@
 import { ChonkIcon, useMaskId, type ChonkIconProps } from "./ChonkIcon";
 
 export const COPIED_DEFAULT_COLOR = "#0D9488";
-export const COPIED_DURATION_MS = 580;
+export const COPIED_DURATION_MS = 480;
 
 export function Copied(props: ChonkIconProps): React.JSX.Element {
   const backMaskId = useMaskId("back");
@@ -18,7 +18,7 @@ export function Copied(props: ChonkIconProps): React.JSX.Element {
         <mask id={backMaskId}>
           <rect x="0" y="0" width="48" height="48" fill="white" />
           <g className="ci-part ci-sheet-front-cut">
-            <rect x="13" y="3.8" width="31" height="35" rx="8.8" fill="black" />
+            <rect x="13.8" y="4.3" width="29.4" height="33.9" rx="8.4" fill="black" />
           </g>
         </mask>
         <mask id={frontMaskId}>
@@ -43,8 +43,11 @@ export function Copied(props: ChonkIconProps): React.JSX.Element {
           />
         </mask>
       </defs>
-      <g className="ci-part ci-sheet-back" mask={`url(#${backMaskId})`}>
-        <rect x="6" y="13" width="24" height="29" rx="6.5" fill="currentColor" opacity="0.46" />
+      {/* Static masked wrapper keeps front-sheet cutout aligned in viewBox space */}
+      <g mask={`url(#${backMaskId})`}>
+        <g className="ci-part ci-sheet-back">
+          <rect x="6" y="13" width="24" height="29" rx="6.5" fill="currentColor" opacity="0.48" />
+        </g>
       </g>
       <g className="ci-part ci-sheet-front" mask={`url(#${frontMaskId})`}>
         <rect x="16" y="6.5" width="25" height="29.5" rx="6.5" fill="currentColor" />

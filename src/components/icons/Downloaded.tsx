@@ -12,6 +12,12 @@ export function Downloaded(props: ChonkIconProps): React.JSX.Element {
       defaultColor={DOWNLOADED_DEFAULT_COLOR}
       durationMs={DOWNLOADED_DURATION_MS}
     >
+      <g className="ci-part ci-dl-splash ci-dl-splash--l">
+        <circle cx="8.5" cy="23.5" r="2.7" fill="currentColor" />
+      </g>
+      <g className="ci-part ci-dl-splash ci-dl-splash--r">
+        <circle cx="39.5" cy="23.5" r="2.7" fill="currentColor" />
+      </g>
       <g className="ci-part ci-tray">
         <path
           d="M6 29.5c0-2.2 1.8-4 4-4s4 1.8 4 4v2.6c0 1.4 1.15 2.55 2.55 2.55h14.9c1.4 0 2.55-1.15 2.55-2.55v-2.6c0-2.2 1.8-4 4-4s4 1.8 4 4v3.8c0 4.95-4 8.95-8.95 8.95h-18.1C10 42.25 6 38.25 6 33.3v-3.8Z"

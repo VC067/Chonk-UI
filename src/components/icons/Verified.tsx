@@ -30,6 +30,12 @@ export function Verified(props: ChonkIconProps): React.JSX.Element {
           fill="currentColor"
         />
       </g>
+      <g className="ci-part ci-ver-spark">
+        <path
+          d="M40.5 4.8c.8 2.6 1.6 3.4 4.2 4.2-2.6.8-3.4 1.6-4.2 4.2-.8-2.6-1.6-3.4-4.2-4.2 2.6-.8 3.4-1.6 4.2-4.2Z"
+          fill="currentColor"
+        />
+      </g>
     </ChonkIcon>
   );
 }

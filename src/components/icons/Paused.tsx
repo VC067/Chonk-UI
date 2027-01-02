@@ -16,7 +16,7 @@ export function Paused(props: ChonkIconProps): React.JSX.Element {
         <rect x="10.2" y="7.5" width="10.6" height="33" rx="5.3" fill="currentColor" />
       </g>
       <g className="ci-part ci-pbar ci-pbar--right">
-        <rect x="27.2" y="7.5" width="10.6" height="33" rx="5.3" fill="currentColor" opacity="0.82" />
+        <rect x="27.2" y="7.5" width="10.6" height="33" rx="5.3" fill="currentColor" opacity="0.92" />
       </g>
     </ChonkIcon>
   );

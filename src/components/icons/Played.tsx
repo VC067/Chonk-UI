@@ -15,6 +15,19 @@ export function Played(props: ChonkIconProps): React.JSX.Element {
       defaultColor={PLAYED_DEFAULT_COLOR}
       durationMs={PLAYED_DURATION_MS}
     >
+      <g className="ci-part ci-play-arc ci-play-arc--1">
+        <path
+          d="M36.9 17.6 A10.2 10.2 0 0 1 36.9 30.4 A2 2 0 0 1 33.8 27.8 A6.4 6.4 0 0 0 33.8 20.2 A2 2 0 0 1 36.9 17.6Z"
+          fill="currentColor"
+        />
+      </g>
+      <g className="ci-part ci-play-arc ci-play-arc--2">
+        <path
+          d="M41.7 13.9 A16 16 0 0 1 41.7 34.1 A1.8 1.8 0 0 1 39 31.7 A12.4 12.4 0 0 0 39 16.3 A1.8 1.8 0 0 1 41.7 13.9Z"
+          fill="currentColor"
+          opacity="0.72"
+        />
+      </g>
       <g className="ci-part ci-play">
         <path d={PLAY_PATH} fill="currentColor" />
       </g>

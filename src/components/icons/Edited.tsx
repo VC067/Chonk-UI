@@ -13,7 +13,10 @@ export function Edited(props: ChonkIconProps): React.JSX.Element {
       durationMs={EDITED_DURATION_MS}
     >
       <g className="ci-part ci-baseline">
-        <rect x="8.5" y="38.2" width="31" height="5" rx="2.5" fill="currentColor" />
+        <rect x="8.5" y="38.2" width="25.5" height="5" rx="2.5" fill="currentColor" />
+      </g>
+      <g className="ci-part ci-ink-dot">
+        <circle cx="38.2" cy="40.7" r="2.7" fill="currentColor" />
       </g>
       <g className="ci-part ci-pencil">
         <g transform="translate(1 -2.5) rotate(-45 24 22)">

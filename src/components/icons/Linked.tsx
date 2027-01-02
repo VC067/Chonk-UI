@@ -14,33 +14,53 @@ export function Linked(props: ChonkIconProps): React.JSX.Element {
       durationMs={LINKED_DURATION_MS}
     >
       <defs>
-        <mask id={maskId}>
-          <rect x="0" y="0" width="48" height="48" fill="white" />
-          <g className="ci-part ci-link-tr-cut">
-            <g transform="rotate(-45 30 18)">
-              <rect x="18.2" y="10.2" width="23.6" height="15.6" rx="7.8" fill="black" />
+        <mask id={maskId} maskUnits="userSpaceOnUse" x="-16" y="-16" width="80" height="80">
+          <rect x="-16" y="-16" width="80" height="80" fill="white" />
+          <g transform="rotate(-45 24 24)">
+            <g className="ci-part ci-link-tr-cut">
+              <rect
+                x="22.2"
+                y="18.7"
+                width="17"
+                height="10.6"
+                rx="5.3"
+                fill="none"
+                stroke="black"
+                strokeWidth="7.8"
+              />
             </g>
           </g>
         </mask>
       </defs>
-      <g className="ci-part ci-link-bl" mask={`url(#${maskId})`}>
-        <g transform="rotate(-45 18 30)">
-          <path
-            fillRule="evenodd"
-            clipRule="evenodd"
-            d="M15.5 22.2h5a7.8 7.8 0 0 1 0 15.6h-5a7.8 7.8 0 0 1 0-15.6Zm0 5.1a2.7 2.7 0 0 0 0 5.4h5a2.7 2.7 0 0 0 0-5.4h-5Z"
-            fill="currentColor"
-            opacity="0.88"
-          />
+      {/* Static un-transformed mask wrapper keeps cutout aligned in viewBox space */}
+      <g mask={`url(#${maskId})`}>
+        <g transform="rotate(-45 24 24)">
+          <g className="ci-part ci-link-bl">
+            <rect
+              x="8.8"
+              y="18.7"
+              width="17"
+              height="10.6"
+              rx="5.3"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="5"
+              opacity="0.88"
+            />
+          </g>
         </g>
       </g>
-      <g className="ci-part ci-link-tr">
-        <g transform="rotate(-45 30 18)">
-          <path
-            fillRule="evenodd"
-            clipRule="evenodd"
-            d="M27.5 10.2h5a7.8 7.8 0 0 1 0 15.6h-5a7.8 7.8 0 0 1 0-15.6Zm0 5.1a2.7 2.7 0 0 0 0 5.4h5a2.7 2.7 0 0 0 0-5.4h-5Z"
-            fill="currentColor"
+      <g transform="rotate(-45 24 24)">
+        <g className="ci-part ci-link-tr">
+          <rect
+            x="22.2"
+            y="18.7"
+            width="17"
+            height="10.6"
+            rx="5.3"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="5"
           />
         </g>
       </g>

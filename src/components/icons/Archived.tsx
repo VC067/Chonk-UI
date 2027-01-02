@@ -21,11 +21,11 @@ export function Archived(props: ChonkIconProps): React.JSX.Element {
         </mask>
         <mask id={cardMaskId}>
           <rect x="0" y="0" width="48" height="48" fill="white" />
-          <rect x="19" y="16.5" width="10" height="2.8" rx="1.4" fill="black" />
+          <rect x="19" y="17.5" width="10" height="2.8" rx="1.4" fill="black" />
         </mask>
       </defs>
       <g className="ci-part ci-card" mask={`url(#${cardMaskId})`}>
-        <rect x="15.5" y="12.5" width="17" height="12" rx="3.4" fill="currentColor" opacity="0.62" />
+        <rect x="15.5" y="13" width="17" height="15" rx="3.4" fill="currentColor" opacity="0.88" />
       </g>
       <g className="ci-part ci-arch-lid">
         <rect x="5" y="9.5" width="38" height="8.5" rx="4.25" fill="currentColor" />

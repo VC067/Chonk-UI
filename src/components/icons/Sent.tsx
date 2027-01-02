@@ -13,10 +13,13 @@ export function Sent(props: ChonkIconProps): React.JSX.Element {
       durationMs={SENT_DURATION_MS}
     >
       <g className="ci-part ci-puff ci-puff--1">
-        <circle cx="14" cy="34.5" r="3" fill="currentColor" opacity="0.65" />
+        <circle cx="15" cy="33.5" r="3.8" fill="currentColor" opacity="0.72" />
       </g>
       <g className="ci-part ci-puff ci-puff--2">
-        <circle cx="9.5" cy="40" r="2.2" fill="currentColor" opacity="0.45" />
+        <circle cx="9.8" cy="38.8" r="2.9" fill="currentColor" opacity="0.54" />
+      </g>
+      <g className="ci-part ci-puff ci-puff--3">
+        <circle cx="5.8" cy="42.5" r="2.2" fill="currentColor" opacity="0.38" />
       </g>
       <g className="ci-part ci-plane">
         <path

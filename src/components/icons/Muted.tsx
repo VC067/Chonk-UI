@@ -19,10 +19,10 @@ export function Muted(props: ChonkIconProps): React.JSX.Element {
           <g className="ci-part ci-slash-cut">
             <rect
               x="2"
-              y="19.6"
+              y="20"
               width="44"
-              height="8.8"
-              rx="4.4"
+              height="8"
+              rx="4"
               transform="rotate(42 24 24)"
               fill="black"
             />
@@ -54,10 +54,10 @@ export function Muted(props: ChonkIconProps): React.JSX.Element {
       <g className="ci-part ci-slash">
         <rect
           x="3.5"
-          y="21.2"
+          y="21.6"
           width="41"
-          height="5.6"
-          rx="2.8"
+          height="4.8"
+          rx="2.4"
           transform="rotate(42 24 24)"
           fill="currentColor"
         />

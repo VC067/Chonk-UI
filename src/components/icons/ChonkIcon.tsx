@@ -110,9 +110,9 @@ export function ChonkIcon({
   const reducedMotion = usePrefersReducedMotion();
   const isControlledActive = active !== undefined;
   const [internalActive, setInternalActive] = useState(defaultActive);
-  const [playId, setPlayId] = useState(0);
   const [playing, setPlaying] = useState(false);
 
+  const btnRef = useRef<HTMLButtonElement | null>(null);
   const prevAnimateRef = useRef<boolean | number | undefined>(undefined);
   const prevActiveRef = useRef<boolean>(isControlledActive ? active : defaultActive);
   const timerRef = useRef<number | null>(null);
@@ -131,22 +131,26 @@ export function ChonkIcon({
   const triggerStory = () => {
     if (reducedMotion) return;
     stopTimer();
-    setPlayId((prev) => prev + 1);
+    const btn = btnRef.current;
+    if (btn) {
+      btn.setAttribute("data-playing", "false");
+      void btn.offsetWidth;
+      btn.setAttribute("data-playing", "true");
+    }
     setPlaying(true);
     timerRef.current = window.setTimeout(() => {
+      btnRef.current?.setAttribute("data-playing", "false");
       setPlaying(false);
       timerRef.current = null;
     }, durationMs + 40);
   };
 
   // Reset refs and clear timer on unmount so React StrictMode re-mount
-  // properly replays initial `animate={true}` / `animate={> 0}` without
-  // leaving `data-playing="true"` stuck.
+  // properly replays initial `animate={true}` / `animate={> 0}` cleanly.
   useEffect(() => {
     return () => {
       stopTimer();
       prevAnimateRef.current = undefined;
-      setPlaying(false);
     };
   }, []);
 
@@ -224,10 +228,11 @@ export function ChonkIcon({
   return (
     <button
       {...rest}
+      ref={btnRef}
       type={type}
       onClick={handleClick}
       aria-label={ariaLabel ?? defaultLabel}
-      aria-pressed={ariaPressed ?? resolvedActive}
+      aria-pressed={ariaPressed}
       data-chonk-icon={iconName}
       data-state={resolvedActive ? "active" : "rest"}
       data-playing={playing ? "true" : "false"}
@@ -235,7 +240,6 @@ export function ChonkIcon({
       style={cssVars}
     >
       <svg
-        key={playId}
         viewBox="0 0 48 48"
         width="100%"
         height="100%"

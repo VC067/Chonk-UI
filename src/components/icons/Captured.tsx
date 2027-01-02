@@ -31,7 +31,7 @@ export function Captured(props: ChonkIconProps): React.JSX.Element {
       </g>
       <g className="ci-part ci-flash">
         <path
-          d="M39 4.5c.9 3.1 1.9 4.1 5 5-3.1.9-4.1 1.9-5 5-.9-3.1-1.9-4.1-5-5 3.1-.9 4.1-1.9 5-5Z"
+          d="M39 2.6c1.2 4.2 2.6 5.6 6.8 6.8-4.2 1.2-5.6 2.6-6.8 6.8-1.2-4.2-2.6-5.6-6.8-6.8 4.2-1.2 5.6-2.6 6.8-6.8Z"
           fill="currentColor"
         />
       </g>

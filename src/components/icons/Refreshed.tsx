@@ -21,6 +21,12 @@ export function Refreshed(props: ChonkIconProps): React.JSX.Element {
       defaultColor={REFRESHED_DEFAULT_COLOR}
       durationMs={REFRESHED_DURATION_MS}
     >
+      <g className="ci-part ci-ref-spark ci-ref-spark--1">
+        <circle cx="42.5" cy="11.5" r="2.6" fill="currentColor" />
+      </g>
+      <g className="ci-part ci-ref-spark ci-ref-spark--2">
+        <circle cx="5.5" cy="36.5" r="2.6" fill="currentColor" opacity="0.82" />
+      </g>
       <g className="ci-part ci-loop">
         <path d={ARC_TOP} fill="currentColor" />
         <path d={HEAD_TOP} fill="currentColor" />

@@ -28,7 +28,10 @@ export function Starred(props: ChonkIconProps): React.JSX.Element {
         />
       </g>
       <g className="ci-part ci-twinkle ci-twinkle--3">
-        <circle cx="24" cy="42.5" r="2.3" fill="currentColor" />
+        <path
+          d="M24 39.2c.6 1.8 1.2 2.4 3 3-1.8.6-2.4 1.2-3 3-.6-1.8-1.2-2.4-3-3 1.8-.6 2.4-1.2 3-3Z"
+          fill="currentColor"
+        />
       </g>
       <g className="ci-part ci-star">
         <path d={STAR_PATH} fill="currentColor" />

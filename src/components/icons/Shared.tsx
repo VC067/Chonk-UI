@@ -12,30 +12,35 @@ export function Shared(props: ChonkIconProps): React.JSX.Element {
       defaultColor={SHARED_DEFAULT_COLOR}
       durationMs={SHARED_DURATION_MS}
     >
+      {/* Single translucent group keeps overlapping branch stems uniform behind hub/nodes */}
+      <g opacity="0.7">
+        <g className="ci-part ci-branch ci-branch--top">
+          <rect
+            x="10.8"
+            y="14.9"
+            width="25.4"
+            height="5.8"
+            rx="2.9"
+            transform="rotate(-29.6 23.5 17.8)"
+            fill="currentColor"
+          />
+        </g>
+        <g className="ci-part ci-branch ci-branch--bot">
+          <rect
+            x="10.8"
+            y="27.3"
+            width="25.4"
+            height="5.8"
+            rx="2.9"
+            transform="rotate(29.6 23.5 30.2)"
+            fill="currentColor"
+          />
+        </g>
+      </g>
       <g className="ci-part ci-branch ci-branch--top">
-        <rect
-          x="10.8"
-          y="14.9"
-          width="25.4"
-          height="5.8"
-          rx="2.9"
-          transform="rotate(-29.6 23.5 17.8)"
-          fill="currentColor"
-          opacity="0.7"
-        />
         <circle cx="34.5" cy="11.5" r="5.9" fill="currentColor" />
       </g>
       <g className="ci-part ci-branch ci-branch--bot">
-        <rect
-          x="10.8"
-          y="27.3"
-          width="25.4"
-          height="5.8"
-          rx="2.9"
-          transform="rotate(29.6 23.5 30.2)"
-          fill="currentColor"
-          opacity="0.7"
-        />
         <circle cx="34.5" cy="36.5" r="5.9" fill="currentColor" />
       </g>
       <g className="ci-part ci-hub">
